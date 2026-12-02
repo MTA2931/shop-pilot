@@ -5,6 +5,7 @@ from flask import current_app
 from flask_login import UserMixin
 from app.extensions import db
 from werkzeug.security import generate_password_hash, check_password_hash
+from datetime import datetime, timezone, timedelta
 
 def utcnow_naive():
     """Return current UTC time as a naive datetime for database storage."""
