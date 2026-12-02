@@ -225,6 +225,43 @@ document.addEventListener('DOMContentLoaded', function () {
 
     let chart = null;
 
+    // Continuously reveal the line from left to right
+    const lineRevealPlugin = {
+        id: 'lineReveal',
+
+        beforeDatasetsDraw(chart, args, options) {
+            if (reduceMotion || chart._lineRevealProgress === undefined) {
+                return;
+            }
+
+            const { ctx, chartArea } = chart;
+
+            if (!chartArea) return;
+
+            const progress = chart._lineRevealProgress;
+            const revealX = chartArea.left +
+                (chartArea.right - chartArea.left) * progress;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(
+                chartArea.left,
+                chartArea.top,
+                revealX - chartArea.left,
+                chartArea.bottom - chartArea.top
+            );
+            ctx.clip();
+        },
+
+        afterDatasetsDraw(chart) {
+            if (reduceMotion || chart._lineRevealProgress === undefined) {
+                return;
+            }
+
+            chart.ctx.restore();
+        }
+    };
+
     function createChart() {
         if (chart) return;
 
@@ -242,6 +279,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     borderWidth: 3,
                     tension: 0.4,
                     cubicInterpolationMode: 'monotone',
+                    pointRadius: 0,
+                    pointHoverRadius: 6,
                     borderCapStyle: 'round',
                     borderJoinStyle: 'round',
                     
@@ -268,10 +307,27 @@ document.addEventListener('DOMContentLoaded', function () {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                animation: animation,
+                animation: reduceMotion ? false : {
+                    duration: 2200,
+                    easing: 'easeInOutQuart'
+                },
                 interaction: { mode: 'index', intersect: false },
                 layout: { padding: { top: 8, right: 8 } },
                 plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        rtl: true,
+                        textDirection: 'rtl',
+                        displayColors: false,
+                        padding: 10,
+                        cornerRadius: 8,
+                        callbacks: {
+                            label: (item) => item.parsed.y + ' سفارش'
+                        }
+                    }
+                },
+                plugins: {
+                    lineReveal: {},
                     legend: { display: false },
                     tooltip: {
                         rtl: true,
