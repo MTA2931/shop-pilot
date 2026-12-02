@@ -44,14 +44,17 @@ class Administrator(UserMixin, db.Model):
     current_login_ip = db.Column(db.String(45), nullable=True)
 
     created_at = db.Column(
-        db.DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc)
+        db.DateTime(timezone=True),
+        nullable=False,
+        default=utcnow_naive,
     )
+
     updated_at = db.Column(
         db.DateTime(timezone=True),
         nullable=False,
-        default=lambda: datetime.now(timezone.utc),
-        onupdate=lambda: datetime.now(timezone.utc),
-    )
+        default=utcnow_naive,
+        onupdate=utcnow_naive,
+)
 
     # Relationships
     activity_logs = db.relationship(
@@ -94,10 +97,7 @@ class Administrator(UserMixin, db.Model):
         """Increment failed login counter and lock if threshold reached."""
         self.failed_login_attempts += 1
         if self.failed_login_attempts >= 5:
-            from datetime import timedelta
-            self.locked_until = datetime.now(timezone.utc) + timedelta(
-                minutes=15
-            )
+            self.locked_until = utcnow_naive() + timedelta(minutes=15)
         db.session.commit()
 
     def reset_failed_logins(self) -> None:
