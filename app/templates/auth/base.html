@@ -12,6 +12,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
     {% block extra_css %}{% endblock %}
+
+{% import "icons.html" as icons %}
 </head>
 <body data-theme="{% if session.theme %}{{ session.theme }}{% else %}light{% endif %}">
     <div class="auth-page">
@@ -19,7 +21,7 @@
         <div class="auth-brand">
             <div class="brand-content">
                 <div class="brand-logo">
-                    <i class="fa-solid fa-bag-shopping"></i>
+                    {{ icons.bag_shopping() }}
                 </div>
                 <h1>{{ shop_name }}</h1>
                 <p>{{ shop_description }}</p>
