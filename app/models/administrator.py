@@ -83,15 +83,11 @@ class Administrator(UserMixin, db.Model):
         """Return True if the account is currently locked out."""
         if self.locked_until is None:
             return False
-
         locked_until = self.locked_until
-
-        # Normalize timezone-aware values to naive UTC
         if locked_until.tzinfo is not None:
             locked_until = locked_until.astimezone(timezone.utc).replace(
                 tzinfo=None
             )
-
         return utcnow_naive() < locked_until
     
     def record_failed_login(self) -> None:
