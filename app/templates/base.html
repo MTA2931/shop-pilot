@@ -54,11 +54,11 @@
                     {{ icons.users() }}مدیریت ادمین‌ها
                 </a>
                 <a href="{{ url_for('logs.index') }}" class="{% if request.endpoint and request.endpoint.startswith('logs.') %}active{% endif %}">
-                    <i class="fa-solid fa-file-contract"></i>لاگ‌ها
+                    {{ icons.logs() }}لاگ‌ها
                 </a>
                 {% endif %}
                 <a href="{{ url_for('settings.profile') }}" class="{% if request.endpoint and request.endpoint.startswith('settings.') %}active{% endif %}">
-                    <i class="fa-regular fa-user"></i>تنظیمات حساب
+                    {{ icons.settings() }}تنظیمات حساب
                 </a>
                 <a href="{{ url_for('auth.logout') }}">
                     <i class="fa-solid fa-right-from-bracket"></i>خروج
@@ -75,7 +75,7 @@
         <div class="main">
             <header class="topbar">
                 <button type="button" class="mobile-menu-toggle" id="mobileMenuBtn" aria-label="باز کردن منو">
-                    <i class="fa-solid fa-bars"></i>
+                    {{ icons.menu() }}
                 </button>
 
                 <div class="user">
@@ -88,7 +88,7 @@
 
                 <div class="actions">
                     <div class="search">
-                        <i class="fa-solid fa-magnifying-glass"></i>
+                        {{ icons.search() }}
                         <input type="search" id="topbarSearch" placeholder="جست‌وجو..." aria-label="جست‌وجو">
                     </div>
                     <button type="button" class="icon-btn" id="theme" aria-label="تغییر تم">
