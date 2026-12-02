@@ -177,35 +177,48 @@ document.addEventListener('DOMContentLoaded', function () {
     // Theme colors come from the CSS variables, so light/dark both work
     const css = (name) => getComputedStyle(document.body).getPropertyValue(name).trim();
 
-    // Progressive "draw" animation: points appear one after another, left to right
-    const duration = 1500;
+    // Smooth progressive line reveal
+    const duration = 1800;
     const step = duration / Math.max(values.length, 1);
 
-    const previousY = (c) => c.index === 0
-        ? c.chart.scales.y.getPixelForValue(0)
-        : c.chart.getDatasetMeta(c.datasetIndex).data[c.index - 1].getProps(['y'], true).y;
+    const previousY = (ctx) => {
+        const { chart, datasetIndex, index } = ctx;
+
+        if (index === 0) {
+            return chart.scales.y.getPixelForValue(0);
+        }
+
+        const previousPoint = chart
+            .getDatasetMeta(datasetIndex)
+            .data[index - 1];
+
+        return previousPoint.getProps(['y'], true).y;
+    };
 
     const animation = reduceMotion ? false : {
         x: {
             type: 'number',
-            easing: 'linear',
+            easing: 'easeInOutCubic',
             duration: step,
             from: NaN,
-            delay(c) {
-                if (c.type !== 'data' || c.xStarted) return 0;
-                c.xStarted = true;
-                return c.index * step;
+            delay(ctx) {
+                if (ctx.type !== 'data' || ctx.xStarted) return 0;
+
+                ctx.xStarted = true;
+                return ctx.index * step;
             }
         },
+
         y: {
             type: 'number',
-            easing: 'linear',
+            easing: 'easeOutCubic',
             duration: step,
             from: previousY,
-            delay(c) {
-                if (c.type !== 'data' || c.yStarted) return 0;
-                c.yStarted = true;
-                return c.index * step;
+            delay(ctx) {
+                if (ctx.type !== 'data' || ctx.yStarted) return 0;
+
+                ctx.yStarted = true;
+                return ctx.index * step;
             }
         }
     };
@@ -227,7 +240,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     data: values,
                     borderColor: LINE,
                     borderWidth: 3,
-                    tension: 0.35,
+                    tension: 0.4,
+                    cubicInterpolationMode: 'monotone',
+                    borderCapStyle: 'round',
+                    borderJoinStyle: 'round',
+                    
                     fill: true,
                     backgroundColor(c) {
                         const area = c.chart.chartArea;
@@ -238,14 +255,14 @@ document.addEventListener('DOMContentLoaded', function () {
                         return g;
                     },
                     // vertices (points)
-                    pointRadius: 4,
+                    pointRadius: 3.5,
                     pointHoverRadius: 7,
                     pointBorderWidth: 2,
                     pointBorderColor: LINE,
                     pointBackgroundColor: css('--card'),
                     pointHoverBackgroundColor: LINE,
                     pointHoverBorderColor: css('--card'),
-                    pointHitRadius: 14
+                    pointHitRadius: 14,
                 }]
             },
             options: {
