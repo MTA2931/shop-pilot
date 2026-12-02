@@ -26,9 +26,9 @@
                 <h1>{{ shop_name }}</h1>
                 <p>{{ shop_description }}</p>
                 <div class="brand-features">
-                    <div class="feature"><i class="fa-solid fa-check"></i> مدیریت سفارش‌ها</div>
-                    <div class="feature"><i class="fa-solid fa-check"></i> کنترل موجودی انبار</div>
-                    <div class="feature"><i class="fa-solid fa-check"></i> گزارش‌های پیشرفته</div>
+                    <div class="feature">{{ icons.check() }}مدیریت سفارش‌ها</div>
+                    <div class="feature">{{ icons.check() }}کنترل موجودی انبار</div>
+                    <div class="feature">{{ icons.check() }}گزارش‌های پیشرفته</div>
                 </div>
             </div>
         </div>
@@ -38,7 +38,7 @@
             <div class="auth-card">
                 <div class="auth-header">
                     <div class="auth-icon">
-                        <i class="fa-solid fa-right-to-bracket"></i>
+                        {{ icons.login() }}
                     </div>
                     <h2>{% block auth_title %}ورود به سیستم{% endblock %}</h2>
                     <p>{% block auth_subtitle %}{% endblock %}</p>
