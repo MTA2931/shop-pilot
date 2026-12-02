@@ -206,6 +206,7 @@
 
 {% endblock %}
 
+
 {% block extra_js %}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -224,24 +225,31 @@ document.addEventListener('DOMContentLoaded', function () {
         dateTo.min = dateFrom.value || '';
         dateFrom.max = dateTo.value || '';
     }
+
     syncLimits();
+
     dateFrom.addEventListener('change', syncLimits);
     dateTo.addEventListener('change', syncLimits);
 
     document.querySelectorAll('.chip[data-range]').forEach(function (chip) {
         chip.addEventListener('click', function () {
             const days = parseInt(chip.dataset.range, 10);
+
             const to = new Date();
             const from = new Date();
+
             from.setDate(to.getDate() - days + 1);
+
             dateFrom.value = toISO(from);
             dateTo.value = toISO(to);
+
             form.submit();
         });
     });
 
     /* ---------- Sales line chart ---------- */
     const canvas = document.getElementById('salesChart');
+
     if (!canvas || typeof Chart === 'undefined') return;
 
     const labels = {{ sales_labels | tojson }};
@@ -250,43 +258,103 @@ document.addEventListener('DOMContentLoaded', function () {
     const LINE = '#2e8b5e';
     const FILL_TOP = 'rgba(46, 139, 94, 0.28)';
     const FILL_BOTTOM = 'rgba(46, 139, 94, 0)';
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const reduceMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+    ).matches;
 
     Chart.defaults.font.family = "'Vazirmatn', Tahoma, sans-serif";
 
-    const css = (name) => getComputedStyle(document.body).getPropertyValue(name).trim();
-
-    // Points appear one after another, left to right
-    const duration = 1500;
-    const step = duration / Math.max(values.length, 1);
-
-    const previousY = (c) => c.index === 0
-        ? c.chart.scales.y.getPixelForValue(0)
-        : c.chart.getDatasetMeta(c.datasetIndex).data[c.index - 1].getProps(['y'], true).y;
-
-    const animation = reduceMotion ? false : {
-        x: {
-            type: 'number', easing: 'linear', duration: step, from: NaN,
-            delay(c) {
-                if (c.type !== 'data' || c.xStarted) return 0;
-                c.xStarted = true;
-                return c.index * step;
-            }
-        },
-        y: {
-            type: 'number', easing: 'linear', duration: step, from: previousY,
-            delay(c) {
-                if (c.type !== 'data' || c.yStarted) return 0;
-                c.yStarted = true;
-                return c.index * step;
-            }
-        }
-    };
+    const css = (name) =>
+        getComputedStyle(document.body)
+            .getPropertyValue(name)
+            .trim();
 
     let chart = null;
 
+    /* ---------- Continuous line reveal plugin ---------- */
+    const lineRevealPlugin = {
+        id: 'lineReveal',
+
+        beforeDatasetsDraw(chart) {
+            if (chart.$lineRevealProgress === undefined) return;
+
+            const { ctx, chartArea } = chart;
+
+            if (!chartArea) return;
+
+            const progress = chart.$lineRevealProgress;
+
+            const revealX =
+                chartArea.left +
+                (chartArea.right - chartArea.left) * progress;
+
+            ctx.save();
+            ctx.beginPath();
+
+            ctx.rect(
+                chartArea.left,
+                chartArea.top,
+                Math.max(0, revealX - chartArea.left),
+                chartArea.bottom - chartArea.top
+            );
+
+            ctx.clip();
+        },
+
+        afterDatasetsDraw(chart) {
+            if (chart.$lineRevealProgress === undefined) return;
+
+            chart.ctx.restore();
+        }
+    };
+
+    /* ---------- Smooth animation ---------- */
+    function animateLine() {
+        if (!chart) return;
+
+        if (reduceMotion) {
+            chart.$lineRevealProgress = undefined;
+            chart.draw();
+            return;
+        }
+
+        const duration = 2400;
+        const startTime = performance.now();
+
+        chart.$lineRevealProgress = 0;
+
+        function frame(now) {
+            if (!chart) return;
+
+            const elapsed = now - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+
+            // Ease In Out Cubic
+            const easedProgress =
+                progress < 0.5
+                    ? 4 * progress * progress * progress
+                    : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+
+            chart.$lineRevealProgress = easedProgress;
+
+            chart.draw();
+
+            if (progress < 1) {
+                requestAnimationFrame(frame);
+            } else {
+                chart.$lineRevealProgress = undefined;
+                chart.draw();
+            }
+        }
+
+        requestAnimationFrame(frame);
+    }
+
+    /* ---------- Create chart ---------- */
     function createChart() {
         if (chart) return;
+
         const grid = css('--line');
         const muted = css('--muted');
 
@@ -299,7 +367,13 @@ document.addEventListener('DOMContentLoaded', function () {
                     data: values,
                     borderColor: LINE,
                     borderWidth: 3,
-                    tension: 0.35,
+                    tension: 0.4,
+                    cubicInterpolationMode: 'monotone',
+                    pointRadius: 0,
+                    pointHoverRadius: 6,
+                    borderCapStyle: 'round',
+                    borderJoinStyle: 'round',
+                    
                     fill: true,
                     backgroundColor(c) {
                         const area = c.chart.chartArea;
@@ -309,20 +383,24 @@ document.addEventListener('DOMContentLoaded', function () {
                         g.addColorStop(1, FILL_BOTTOM);
                         return g;
                     },
-                    pointRadius: 4,
+                    // vertices (points)
+                    pointRadius: 3.5,
                     pointHoverRadius: 7,
                     pointBorderWidth: 2,
                     pointBorderColor: LINE,
                     pointBackgroundColor: css('--card'),
                     pointHoverBackgroundColor: LINE,
                     pointHoverBorderColor: css('--card'),
-                    pointHitRadius: 14
+                    pointHitRadius: 14,
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                animation: animation,
+                animation: reduceMotion ? false : {
+                    duration: 2200,
+                    easing: 'easeInOutQuart'
+                },
                 interaction: { mode: 'index', intersect: false },
                 layout: { padding: { top: 8, right: 8 } },
                 plugins: {
@@ -333,11 +411,28 @@ document.addEventListener('DOMContentLoaded', function () {
                         displayColors: false,
                         padding: 10,
                         cornerRadius: 8,
-                        callbacks: { label: (item) => item.parsed.y + ' سفارش' }
+                        callbacks: {
+                            label: (item) => item.parsed.y + ' سفارش'
+                        }
+                    }
+                },
+                plugins: {
+                    lineReveal: {},
+                    legend: { display: false },
+                    tooltip: {
+                        rtl: true,
+                        textDirection: 'rtl',
+                        displayColors: false,
+                        padding: 10,
+                        cornerRadius: 8,
+                        callbacks: {
+                            label: (item) => item.parsed.y + ' سفارش'
+                        }
                     }
                 },
                 scales: {
                     x: {
+                        // vertical lines through each point; set display:false to hide them
                         grid: { display: true, color: grid, drawTicks: false },
                         border: { display: false },
                         ticks: { color: muted, maxRotation: 0, autoSkip: true, maxTicksLimit: 10, padding: 8 }
@@ -345,7 +440,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     y: {
                         beginAtZero: true,
                         grid: { color: grid, drawTicks: false },
-                        border: { display: false },
+                        border: { display: false, dash: [4, 4] },
                         ticks: { color: muted, precision: 0, padding: 8 }
                     }
                 }
@@ -353,28 +448,40 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Keep colors in sync with the theme toggle
+    /* ---------- Theme synchronization ---------- */
     new MutationObserver(function () {
         if (!chart) return;
+
         const grid = css('--line');
         const muted = css('--muted');
+        const card = css('--card');
+
         chart.options.scales.x.grid.color = grid;
         chart.options.scales.y.grid.color = grid;
+
         chart.options.scales.x.ticks.color = muted;
         chart.options.scales.y.ticks.color = muted;
-        chart.data.datasets[0].pointBackgroundColor = css('--card');
-        chart.data.datasets[0].pointHoverBorderColor = css('--card');
-        chart.update('none');
-    }).observe(document.body, { attributes: true, attributeFilter: ['data-theme'] });
 
-    // Animate when the chart scrolls into view
+        chart.data.datasets[0].pointBackgroundColor = card;
+        chart.data.datasets[0].pointHoverBorderColor = card;
+
+        chart.update('none');
+    }).observe(document.body, {
+        attributes: true,
+        attributeFilter: ['data-theme']
+    });
+
+    /* ---------- Animate when chart enters viewport ---------- */
     if ('IntersectionObserver' in window) {
         const io = new IntersectionObserver(function (entries) {
             if (entries[0].isIntersecting) {
                 createChart();
                 io.disconnect();
             }
-        }, { threshold: 0.3 });
+        }, {
+            threshold: 0.3
+        });
+
         io.observe(canvas);
     } else {
         createChart();
