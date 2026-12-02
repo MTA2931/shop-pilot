@@ -152,7 +152,7 @@ def authenticate_admin(username: str, password: str, ip_address: str = None, use
 
     # Successful login
     admin.reset_failed_logins()
-    admin.current_login_at = datetime.now(timezone.utc)
+    admin.current_login_at = datetime.now(timezone.utc).replace(tzinfo=None)
     admin.current_login_ip = ip_address
     if admin.last_login_at is None:
         admin.last_login_at = admin.current_login_at
