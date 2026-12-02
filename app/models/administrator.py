@@ -6,6 +6,9 @@ from flask_login import UserMixin
 from app.extensions import db
 from werkzeug.security import generate_password_hash, check_password_hash
 
+def utcnow_naive():
+    """Return current UTC time as a naive datetime for database storage."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 class Administrator(UserMixin, db.Model):
     """Administrator account with RBAC support.
