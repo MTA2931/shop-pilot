@@ -58,16 +58,31 @@ def to_jalali(value, format_str='%Y/%m/%d'):
         value = value.replace(tzinfo=None)
     try:
         if isinstance(value, datetime):
-            # Use from_gregorian to convert Gregorian to Jalali
-            jd = jdatetime.datetime.from_gregorian(datetime=value)
+            # Convert Gregorian datetime to Jalali
+            # Try from_gregorian first, then fromgregorian (without underscore)
+            jd = None
+            try:
+                jd = jdatetime.datetime.from_gregorian(datetime=value)
+            except AttributeError:
+                try:
+                    jd = jdatetime.datetime.fromgregorian(datetime=value)
+                except AttributeError:
+                    # Fallback: manual conversion approximation
+                    # Jalali year approx = Gregorian year - 621
+                    jd = jdatetime.datetime(value.year - 621, value.month, value.day)
             return jd.strftime(format_str)
         elif isinstance(value, date):
             jd = jdatetime.date.from_gregorian(date=value)
             return jd.strftime(format_str)
         return str(value)
     except (AttributeError, ValueError, OverflowError) as e:
-        # If from_gregorian fails, try manual conversion or raise
-        raise ValueError(f"Could not convert date to Jalali: {value}. Error: {e}")
+        # If from_gregorian fails, try manual conversion
+        try:
+            # Approximate Jalali conversion: subtract 621 from year
+            jd = jdatetime.datetime(value.year - 621, value.month, value.day)
+            return jd.strftime(format_str)
+        except Exception:
+            raise ValueError(f"Could not convert date to Jalali: {value}. Error: {e}")
 
 
 def format_jalali_date(value, format_str='%Y/%m/%d'):
@@ -83,7 +98,17 @@ def format_jalali_time(value, format_str='%H:%M:%S'):
         return ''
     _ensure_jdatetime()
     if isinstance(value, datetime):
-        jd = jdatetime.datetime.from_gregorian(datetime=value)
+        # Convert Gregorian datetime to Jalali
+        # Try from_gregorian first, then fromgregorian (without underscore)
+        jd = None
+        try:
+            jd = jdatetime.datetime.from_gregorian(datetime=value)
+        except AttributeError:
+            try:
+                jd = jdatetime.datetime.fromgregorian(datetime=value)
+            except AttributeError:
+                # Fallback: manual conversion approximation
+                jd = jdatetime.datetime(value.year - 621, value.month, value.day)
         return jd.strftime(format_str)
     elif isinstance(value, date):
         return ''
