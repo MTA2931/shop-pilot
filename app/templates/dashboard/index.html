@@ -22,7 +22,7 @@
             <div class="stat-icon"><i class="fa-solid fa-cart-shopping"></i></div>
             <span class="stat-label">کل سفارش‌ها</span>
         </div>
-        <div class="stat-value"><strong>{{ order_stats.total }}</strong><small>سفارش</small></div>
+        <div class="stat-value"><strong>{{ order_stats.total | persian_number }}</strong><small>سفارش</small></div>
     </article>
 
     <article class="stat-card">
@@ -30,7 +30,7 @@
             <div class="stat-icon warn"><i class="fa-regular fa-clock"></i></div>
             <span class="stat-label">در انتظار پرداخت</span>
         </div>
-        <div class="stat-value"><strong>{{ order_stats.pending }}</strong><small>سفارش</small></div>
+        <div class="stat-value"><strong>{{ order_stats.pending | persian_number }}</strong><small>سفارش</small></div>
     </article>
 
     <article class="stat-card">
@@ -38,7 +38,7 @@
             <div class="stat-icon"><i class="fa-solid fa-check-double"></i></div>
             <span class="stat-label">تکمیل‌شده‌ها</span>
         </div>
-        <div class="stat-value"><strong>{{ order_stats.completed }}</strong><small>سفارش</small></div>
+        <div class="stat-value"><strong>{{ order_stats.completed | persian_number }}</strong><small>سفارش</small></div>
     </article>
 
     <article class="stat-card">
@@ -46,7 +46,7 @@
             <div class="stat-icon blue"><i class="fa-solid fa-arrow-trend-up"></i></div>
             <span class="stat-label">فروش کل</span>
         </div>
-        <div class="stat-value"><strong>{{ order_stats.total_sales }}</strong><small>تومان</small></div>
+        <div class="stat-value"><strong>{{ order_stats.total_sales | persian_currency }}</small></div>
     </article>
 </section>
 
@@ -131,7 +131,7 @@
                     <tr>
                         <td class="mono">{{ order.order_number }}</td>
                         <td>{{ order.customer_name }}</td>
-                        <td>{{ order.total_amount }}</td>
+                        <td>{{ order.total_amount | persian_number }}</td>
                         <td>
                             <span class="pill {% if order.status == 'completed' %}green{% elif order.status == 'cancelled' %}red{% else %}orange{% endif %}">{{ order.status_label }}</span>
                         </td>
