@@ -22,10 +22,13 @@ auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 @auth_bp.route("/login", methods=["GET", "POST"])
 @limiter.limit("5 per minute")
 def login():
-    # Prevent user enumeration - always show generic error message
-    # The authenticate_admin function already handles this by showing
-    # "invalid credentials" for both wrong username and wrong password
-    pass
+    """Handle administrator login with rate limiting.
+    
+    Security: 
+    - Rate limiting prevents brute-force attacks
+    - Generic error message prevents user enumeration
+    - Account lockout after 5 failed attempts
+    """
     """Handle administrator login with rate limiting."""
     if current_user.is_authenticated:
         return redirect(url_for("dashboard.index"))
@@ -44,6 +47,10 @@ def login():
             return render_template("auth/login.html")
 
         login_user(admin, remember=True)
+
+        # Regenerate session to prevent session fixation
+        from flask import session
+        session.regenerate()
 
         # Force password change for default administrator
         if admin.must_change_password:
