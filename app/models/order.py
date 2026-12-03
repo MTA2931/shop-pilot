@@ -43,6 +43,11 @@ class Order(db.Model):
     )
     administrator = db.relationship("Administrator", backref="orders", lazy="select")
 
+    # Order items relationship - one order can have multiple items
+    items = db.relationship(
+        "OrderItem", backref="order", lazy="dynamic", cascade="all, delete-orphan"
+    )
+
     # Order statuses
     STATUSES = {
         "pending": "در انتظار پرداخت",
