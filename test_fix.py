@@ -21,20 +21,30 @@ from app.extensions import db
 app = create_app('testing')
 
 with app.app_context():
-    # Create tables
-    db.create_all()
+    # Create tables (will fail if already exist, that's OK)
+    try:
+        db.create_all()
+    except Exception:
+        pass
     
-    # Create default administrator
+    # Check if administrator already exists
     from app.models.administrator import Administrator
-    admin = Administrator(
-        username='Admin',
-        role='super_admin',
-        is_active=True,
-        must_change_password=True
-    )
-    admin.set_password('admin123')
-    db.session.add(admin)
-    db.session.commit()
+    admin = Administrator.query.filter_by(username='Admin').first()
+    
+    if not admin:
+        # Create default administrator
+        admin = Administrator(
+            username='Admin',
+            role='super_admin',
+            is_active=True,
+            must_change_password=True
+        )
+        admin.set_password('admin123')
+        db.session.add(admin)
+        db.session.commit()
+        print("Created default administrator")
+    else:
+        print(f"Using existing administrator: {admin.username}")
     
     print("=== Test 1: Login and session persistence ===")
     with app.test_client() as client:
@@ -73,6 +83,8 @@ with app.app_context():
                 print("✓ SUCCESS: Dashboard accessible after login!")
             else:
                 print("✗ FAIL: Dashboard not accessible - redirect loop detected")
+                # Show the redirect chain
+                print(f"Final URL: {dashboard_response.request.url}")
         else:
             print("✗ FAIL: Could not extract CSRF token")
     
