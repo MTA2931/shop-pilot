@@ -127,7 +127,9 @@ class Administrator(UserMixin, db.Model):
         """Create the default administrator on first initialization if none exists."""
         if cls.query.count() == 0:
             default_username = current_app.config.get("DEFAULT_ADMIN_USERNAME", "Admin")
-            default_password = current_app.config.get("DEFAULT_ADMIN_PASSWORD", "admin123")
+            default_password = current_app.config.get("DEFAULT_ADMIN_PASSWORD")
+    if not default_password:
+        raise RuntimeError("DEFAULT_ADMIN_PASSWORD must be set in configuration. No default password allowed.")
 
             admin = cls(
                 username=default_username,
