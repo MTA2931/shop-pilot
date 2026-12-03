@@ -28,6 +28,7 @@ from config import config_by_name
 from app.extensions import db, migrate, login_manager, limiter, csrf
 from app.models.administrator import Administrator
 from app.services.logging_service import log_activity
+from app.services.persian_localization import register_template_filters
 
 
 def create_app(config_name=None):
@@ -175,5 +176,9 @@ def create_app(config_name=None):
 
         # Create default administrator if none exists
         Administrator.ensure_default_administrator()
+
+    # Register Persian localization filters and globals
+    from app.services.persian_localization import register_template_filters
+    register_template_filters(app)
 
     return app
