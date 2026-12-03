@@ -1458,6 +1458,102 @@ select.form-control {
     .form-check { min-height: 46px; }
 }
 
+/* ==========================================
+   Products Table - Actions Column
+========================================== */
+
+.table-wrap .th-actions,
+.table-wrap .td-actions {
+    width: 150px;
+    min-width: 150px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* Horizontal action buttons */
+.table-wrap .table-actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    white-space: nowrap;
+}
+
+/* Delete form */
+.table-wrap .table-actions form {
+    display: inline-flex;
+    margin: 0;
+    padding: 0;
+}
+
+/* Action buttons */
+.table-wrap .table-actions .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    flex: 0 0 34px;
+
+    padding: 0;
+    margin: 0;
+
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--bg-secondary);
+
+    font-size: 13px;
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+}
+
+/* View */
+.table-wrap .action-view {
+    color: var(--green);
+}
+
+.table-wrap .action-view:hover {
+    background: var(--green-soft);
+    border-color: var(--green-border);
+}
+
+/* Edit */
+.table-wrap .action-edit {
+    color: var(--orange);
+}
+
+.table-wrap .action-edit:hover {
+    background: var(--orange-soft);
+    border-color: var(--orange-border);
+}
+
+/* Delete */
+.table-wrap .action-delete {
+    color: var(--red);
+}
+
+.table-wrap .action-delete:hover {
+    background: var(--red-soft);
+    border-color: var(--red-border);
+}
+
+/* Icons */
+.table-wrap .table-actions i {
+    font-size: 13px;
+    line-height: 1;
+}
+
+/* Keyboard accessibility */
+.table-wrap .table-actions .icon-btn:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+}
+
+
 
 /* ==========================================================================
    Flash Messages

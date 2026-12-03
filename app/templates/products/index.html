@@ -60,13 +60,38 @@
                         </span>
                     </td>
                     <td>{{ product.created_at|strftime('%Y/%m/%d') if product.created_at else '-' }}</td>
-                    <td>
-                        <a href="{{ url_for('products.detail', product_id=product.id) }}" class="icon-btn" title="مشاهده" style="color:var(--green);"><i class="fa-solid fa-eye"></i></a>
-                        <a href="{{ url_for('products.edit', product_id=product.id) }}" class="icon-btn" title="ویرایش" style="color:var(--orange);"><i class="fa-solid fa-pen"></i></a>
-                        <form method="POST" action="{{ url_for('products.delete', product_id=product.id) }}" style="display:inline;" data-confirm="آیا از حذف این محصول اطمینان دارید؟">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit" class="icon-btn" title="حذف" style="color:var(--red);"><i class="fa-solid fa-trash"></i></button>
-                        </form>
+                    <td class="td-actions">
+                        <div class="table-actions">
+
+                            <a href="{{ url_for('products.detail', product_id=product.id) }}"
+                            class="icon-btn action-view"
+                            title="مشاهده"
+                            aria-label="مشاهده محصول">
+                                <i class="fa-solid fa-eye"></i>
+                            </a>
+
+                            <a href="{{ url_for('products.edit', product_id=product.id) }}"
+                            class="icon-btn action-edit"
+                            title="ویرایش"
+                            aria-label="ویرایش محصول">
+                                <i class="fa-solid fa-pen"></i>
+                            </a>
+
+                            <form method="POST"
+                                action="{{ url_for('products.delete', product_id=product.id) }}"
+                                data-confirm="آیا از حذف این محصول اطمینان دارید؟">
+
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                <button type="submit"
+                                        class="icon-btn action-delete"
+                                        title="حذف"
+                                        aria-label="حذف محصول">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+
+                        </div>
                     </td>
                 </tr>
                 {% else %}
