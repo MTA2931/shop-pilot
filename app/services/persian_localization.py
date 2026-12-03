@@ -165,3 +165,59 @@ def format_persian_quantity(value):
     if value is None:
         return ''
     return format_persian_number(value, '#,##0')
+
+
+# ---- Template filter registration ----
+
+def register_template_filters(app):    
+    @app.template_filter('jalali_date')
+    def jalali_date_filter(value, format_str='%Y/%m/%d'):
+        """Jinja2 filter: Format a date as Jalali."""
+        return format_jalali_date(value, format_str)
+    
+    @app.template_filter('jalali_datetime')
+    def jalali_datetime_filter(value, format_str='%Y/%m/%d %H:%M:%S'):
+        """Jinja2 filter: Format a datetime as Jalali."""
+        return format_jalali_datetime(value, format_str)
+    
+    @app.template_filter('jalali_time')
+    def jalali_time_filter(value, format_str='%H:%M:%S'):
+        """Jinja2 filter: Format a time as Jalali."""
+        return format_jalali_time(value, format_str)
+    
+    @app.template_filter('persian_number')
+    def persian_number_filter(value, format_str='#,##0.###'):
+        """Jinja2 filter: Format a number with Persian digits."""
+        return format_persian_number(value, format_str)
+    
+    @app.template_filter('persian_currency')
+    def persian_currency_filter(value, currency_symbol='﷼', format_str='#,##0.###'):
+        """Jinja2 filter: Format a currency amount with Persian digits."""
+        return format_persian_currency(value, currency_symbol, format_str)
+    
+    @app.template_filter('persian_percentage')
+    def persian_percentage_filter(value, format_str='0.##%'):
+        """Jinja2 filter: Format a percentage with Persian digits."""
+        return format_persian_percentage(value, format_str)
+    
+    @app.template_filter('persian_quantity')
+    def persian_quantity_filter(value, format_str='#,##0'):
+        """Jinja2 filter: Format a quantity with Persian digits."""
+        return format_persian_quantity(value, format_str)
+    
+    @app.template_filter('to_english_digits')
+    def to_english_digits_filter(value):
+        """Jinja2 filter: Convert Persian digits to English digits."""
+        return to_english_digits(value)
+    
+    # Also register as global functions for direct use
+    app.jalali_date = format_jalali_date
+    app.jalali_datetime = format_jalali_datetime
+    app.jalali_time = format_jalali_time
+    app.persian_number = format_persian_number
+    app.persian_currency = format_persian_currency
+    app.persian_percentage = format_persian_percentage
+    app.persian_quantity = format_persian_quantity
+    app.to_english_digits = to_english_digits
+    
+    return app
