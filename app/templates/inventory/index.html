@@ -119,6 +119,12 @@
                 <label>نوع تغییر</label>
 
                 <div class="operation-controls">
+                    <input
+                        type="hidden"
+                        name="movement_type"
+                        id="operationType"
+                        value="increase"
+                    >
                     <button
                         type="button"
                         name="operation"
@@ -127,6 +133,15 @@
                         onclick="selectOperation('increase')"
                         aria-label="افزایش موجودی"
                     >+</button>
+
+                    <button
+                        type="button"
+                        name="operation"
+                        value="decrease"
+                        class="op-btn decrease"
+                        onclick="selectOperation('decrease')"
+                        aria-label="کاهش موجودی"
+                    >−</button>
 
                     <input
                         type="number"
@@ -137,15 +152,6 @@
                         min="1"
                         required
                     >
-
-                    <button
-                        type="button"
-                        name="operation"
-                        value="decrease"
-                        class="op-btn decrease"
-                        onclick="selectOperation('decrease')"
-                        aria-label="کاهش موجودی"
-                    >−</button>
                 </div>
 
                 <small class="adjust-hint">
