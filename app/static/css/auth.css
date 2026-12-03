@@ -89,12 +89,14 @@ body[data-theme="light"] {
 }
 
 html {
+    width: 100%;
     min-height: 100%;
     direction: rtl;
     -webkit-text-size-adjust: 100%;
 }
 
 body {
+    width: 100%;
     min-height: 100vh;
     min-height: 100dvh;
 
@@ -130,8 +132,11 @@ input {
     display: grid;
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
 
+    width: 100%;
     min-height: 100vh;
     min-height: 100dvh;
+
+    align-items: stretch;
 }
 
 /* ---------------------------------------------------------
@@ -142,6 +147,9 @@ input {
     position: relative;
     overflow: hidden;
 
+    min-width: 0;
+    min-height: 100%;
+
     display: flex;
     align-items: center;
     justify-content: center;
@@ -149,8 +157,17 @@ input {
     padding: 48px;
 
     background:
-        radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.10), transparent 45%),
-        linear-gradient(145deg, #1f9d6a 0%, #15704c 55%, #0f4f37 100%);
+        radial-gradient(
+            circle at 15% 20%,
+            rgba(255, 255, 255, 0.10),
+            transparent 45%
+        ),
+        linear-gradient(
+            145deg,
+            #1f9d6a 0%,
+            #15704c 55%,
+            #0f4f37 100%
+        );
 
     color: #ffffff;
 }
@@ -264,6 +281,8 @@ input {
     display: flex;
     align-items: center;
     justify-content: center;
+
+    min-width: 0;
 
     padding: 40px 24px;
 
@@ -759,4 +778,22 @@ input {
 ::selection {
     background: rgba(39, 174, 117, 0.3);
     color: #ffffff;
+}
+
+@media (max-width: 900px) {
+
+    .auth-page {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+    }
+
+    .auth-brand {
+        min-height: auto;
+        padding: 22px 24px;
+    }
+
+    .auth-form-container {
+        align-items: flex-start;
+        padding: 32px 20px 40px;
+    }
 }
