@@ -94,7 +94,7 @@ def adjust():
     """Adjust stock for a product."""
     product_id = request.form.get("product_id", type=int)
     quantity_change = request.form.get("quantity_change", type=int)
-    movement_type = request.form.get("movement_type", "adjustment")
+    movement_type = request.form.get("movement_type", "increase")
     reason = request.form.get("reason", "").strip()
     notes = request.form.get("notes", "").strip()
 
