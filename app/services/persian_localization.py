@@ -58,13 +58,15 @@ def to_jalali(value, format_str='%Y/%m/%d'):
         value = value.replace(tzinfo=None)
     try:
         if isinstance(value, datetime):
+            # Use from_gregorian to convert Gregorian to Jalali
             jd = jdatetime.datetime.from_gregorian(datetime=value)
             return jd.strftime(format_str)
         elif isinstance(value, date):
             jd = jdatetime.date.from_gregorian(date=value)
             return jd.strftime(format_str)
         return str(value)
-    except (ValueError, OverflowError) as e:
+    except (AttributeError, ValueError, OverflowError) as e:
+        # If from_gregorian fails, try manual conversion or raise
         raise ValueError(f"Could not convert date to Jalali: {value}. Error: {e}")
 
 
