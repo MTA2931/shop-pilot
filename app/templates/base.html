@@ -87,15 +87,11 @@
                 </div>
 
                 <div class="actions">
-                    <div class="search">
-                        {{ icons.search() }}
-                        <input type="search" id="topbarSearch" placeholder="جست‌وجو..." aria-label="جست‌وجو">
-                    </div>
                     <button type="button" class="icon-btn" id="theme" aria-label="تغییر تم">
                         {{ icons.moon() }}
                     </button>
-                    <button type="button" class="icon-btn" id="userMenuBtn" aria-label="منوی کاربر">
-                        {{ icons.settings() }}
+                    <button type="button" class="icon-btn" aria-label="رفرش صفحه"  onclick="window.location.reload()">
+                        {{ icons.refresh() }}
                     </button>
                 </div>
             </header>
