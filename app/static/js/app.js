@@ -353,6 +353,3 @@ function initTotalAmountFormatter() {
     // Initialize on page load - format any existing value
     setTimeout(formatAmountOnInput, 50);
 }
-
-// Initialize total amount formatter after DOM is loaded
-initTotalAmountFormatter();
