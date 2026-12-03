@@ -111,27 +111,38 @@
                 <strong style="display:block; margin-bottom:4px; font-size:13px;">نام کالا:</strong>
                 <span id="adjProductName" style="color:var(--muted);"></span>
             </div>
-            <div style="margin-bottom:12px;">
-                <label style="display:block; margin-bottom:6px; font-size:13px;">تغییر مقدار</label>
-                <input type="number" name="quantity_change" class="form-control" required
-                       placeholder="مثلاً: ۱۰ برای افزایش، -۵ برای کاهش">
-            </div>
+            
             <div style="margin-bottom:12px;">
                 <label style="display:block; margin-bottom:6px; font-size:13px;">نوع تغییر</label>
-                <select name="movement_type" class="form-control">
-                    <option value="adjustment">تغییر دستی</option>
-                    <option value="increase">افزایش موجودی</option>
-                    <option value="decrease">کاهش موجودی</option>
-                </select>
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <button type="button" name="operation" value="increase" class="op-btn increase active" onclick="selectOperation('increase')">+</button>
+                    <input type="number" name="quantity_change" id="quantityInput" class="form-control" style="flex:1; height:36px; font-size:14px; padding:0 12px; direction:ltr;"
+                           placeholder="عدد دلخواه را وارد کنید:"
+                           min="1" required>
+                    <button type="button" name="operation" value="decrease" class="op-btn decrease" onclick="selectOperation('decrease')">-</button>
+                </div>
+                <small style="display:block; margin-top:4px; color:var(--muted); font-size:12px;">عدد مثبت به ازای افزایش، منفی برای کاهش</small>
             </div>
+            
+            <div style="margin-bottom:12px;">
+                <label style="display:block; margin-bottom:6px; font-size:13px;">مقدار سریع</label>
+                <div style="display:flex; gap:4px;">
+                    <button type="button" class="quick-btn" onclick="setQuantity(10)">10 تا</button>
+                    <button type="button" class="quick-btn" onclick="setQuantity(25)">25 تا</button>
+                    <button type="button" class="quick-btn" onclick="setQuantity(50)">50 تا</button>
+                </div>
+            </div>
+            
             <div style="margin-bottom:12px;">
                 <label style="display:block; margin-bottom:6px; font-size:13px;">دلیل تغییر</label>
                 <input type="text" name="reason" class="form-control" placeholder="دلیل تغییر موجودی">
             </div>
+            
             <div style="margin-bottom:12px;">
                 <label style="display:block; margin-bottom:6px; font-size:13px;">یادداشت</label>
                 <input type="text" name="notes" class="form-control" placeholder="یادداشت اضافی (اختیاری)">
             </div>
+            
             <div style="display:flex; gap:8px; justify-content:flex-end;">
                 <button type="button" class="btn" style="background:var(--bg);color:var(--text);height:36px;padding:0 16px;" onclick="closeAdjustModal()">لغو</button>
                 <button type="submit" class="btn" style="height:36px;">ثبت تغییر</button>
@@ -144,11 +155,55 @@
 function openAdjustModal(productId, productName) {
     document.getElementById('adjProductId').value = productId;
     document.getElementById('adjProductName').textContent = productName;
+    // Reset the modal
+    selectOperation('increase'); // Default to increase
+    document.getElementById('quantityInput').value = '';
     document.getElementById('adjustModal').style.display = 'flex';
 }
+
 function closeAdjustModal() {
     document.getElementById('adjustModal').style.display = 'none';
 }
+
+// Select operation: 'increase' or 'decrease'
+function selectOperation(op) {
+    // Update buttons
+    const increaseBtn = document.querySelector('.op-btn.increase');
+    const decreaseBtn = document.querySelector('.op-btn.decrease');
+    
+    if (increaseBtn && decreaseBtn) {
+        if (op === 'increase') {
+            increaseBtn.classList.add('active');
+            decreaseBtn.classList.remove('active');
+        } else {
+            decreaseBtn.classList.add('active');
+            increaseBtn.classList.remove('active');
+        }
+    }
+    
+    // Store the selected operation in a hidden field so backend receives it
+    const opInput = document.getElementById('operationType');
+    if (!opInput) {
+        const hidden = document.createElement('input');
+        hidden.type = 'hidden';
+        hidden.name = 'movement_type';
+        hidden.id = 'operationType';
+        hidden.value = op;
+        document.querySelector('form').appendChild(hidden);
+    } else {
+        opInput.value = op;
+    }
+}
+
+// Set quantity from quick buttons
+function setQuantity(value) {
+    const input = document.getElementById('quantityInput');
+    if (input) {
+        input.value = value;
+    }
+}
+
+// Close modal if clicking outside
 document.getElementById('adjustModal').addEventListener('click', function(e) {
     if (e.target === this) closeAdjustModal();
 });

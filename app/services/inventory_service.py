@@ -41,6 +41,21 @@ class InventoryService:
             db.session.flush()
 
         quantity_before = inventory_item.quantity
+
+        # Handle decrease operation: make quantity_change negative
+        if movement_type == "decrease":
+            if quantity_change <= 0:
+                # For decrease, quantity_change must be positive
+                return None, "مقدار کاهش باید مثبت باشد."
+            quantity_change = -quantity_change
+        elif movement_type == "increase":
+            if quantity_change <= 0:
+                # If zero or negative entered for increase, reject it
+                return None, "مقدار افزایش باید مثبت باشد."
+        elif movement_type == "adjustment":
+            # For adjustment, quantity_change can be positive or negative
+            pass
+
         quantity_after = quantity_before + quantity_change
 
         if quantity_after < 0:
