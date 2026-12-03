@@ -48,9 +48,9 @@ def login():
 
         login_user(admin, remember=True)
 
-        # Regenerate session to prevent session fixation
+        # Regenerate session to prevent session fixation (preserve login state)
         from flask import session
-        session.clear()
+        session.regenerate()
 
         # Force password change for default administrator
         if admin.must_change_password:
