@@ -62,8 +62,8 @@
                 <tr>
                     <td>{{ item.name }}</td>
                     <td class="mono">{{ item.sku }}</td>
-                    <td>{{ item.quantity }}</td>
-                    <td>{{ item.min_threshold }}</td>
+                    <td>{{ item.quantity | persian_number }}</td>
+                    <td>{{ item.min_threshold | persian_number }}</td>
                     <td>
                         <span class="pill {% if item.quantity <= 0 %}red{% elif item.quantity <= item.min_threshold %}orange{% else %}green{% endif %}">
                             {% if item.quantity <= 0 %}ناموجود{% elif item.quantity <= item.min_threshold %}محدود{% else %}موجود{% endif %}
