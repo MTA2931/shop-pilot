@@ -16,6 +16,9 @@ python-dotenv==1.0.1
 # --- Timezone database -------------------------------------------------------
 tzdata>=2024.1
 
+# --- Persian Jalali dates ----------------------------------------------------
+jdatetime>=4.0
+
 # --- Exports -----------------------------------------------------------------
 openpyxl==3.1.5          # .xlsx writer (pure python)
 reportlab==5.0.1         # PDF generation
