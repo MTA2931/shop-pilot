@@ -354,9 +354,5 @@ function initTotalAmountFormatter() {
     setTimeout(formatAmountOnInput, 50);
 }
 
-// Integrate with DOMContentLoaded - call initTotalAmountFormatter
-document.addEventListener('DOMContentLoaded', function() {
-    // ... existing code ...
-    initTotalAmountFormatter();
-});
-}
+// Initialize total amount formatter after DOM is loaded
+initTotalAmountFormatter();
