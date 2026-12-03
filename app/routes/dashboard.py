@@ -6,6 +6,7 @@ from flask_login import login_required
 from app.services.order_service import OrderService
 from app.services.product_service import ProductService
 from app.services.inventory_service import InventoryService
+from app.services.persian_localization import to_jalali
 from app.models.order import Order
 
 from datetime import date
@@ -39,7 +40,8 @@ def index():
             else:
                 parsed_date = row.date
 
-            chart_labels.append(parsed_date.strftime("%m/%d"))
+            # Convert to Jalali date format for display
+            chart_labels.append(to_jalali(parsed_date, '%m/%d'))
         else:
             chart_labels.append("")
 
