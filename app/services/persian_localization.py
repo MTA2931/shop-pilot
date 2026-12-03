@@ -5,6 +5,7 @@ and combined formatting functions for consistent Persian localization
 across the entire application.
 """
 from datetime import datetime, date
+from decimal import Decimal, InvalidOperation
 import re
 
 try:
