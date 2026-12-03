@@ -34,7 +34,9 @@ class Config:
     # ------------------------------------------------------------------
     # Security / secret key
     # ------------------------------------------------------------------
-    SECRET_KEY = os.environ.get("SECRET_KEY") or "dev-secret-key-change-me-in-production"
+    SECRET_KEY = os.environ.get("SECRET_KEY")
+    if not SECRET_KEY and os.environ.get("FLASK_ENV") == "production":
+        raise RuntimeError("SECRET_KEY environment variable must be set in production.")
     
     # ------------------------------------------------------------------
     # Database
@@ -129,7 +131,9 @@ class Config:
     # Default administrator (first initialization)
     # ------------------------------------------------------------------
     DEFAULT_ADMIN_USERNAME = os.environ.get("DEFAULT_ADMIN_USERNAME", "Admin")
-    DEFAULT_ADMIN_PASSWORD = os.environ.get("DEFAULT_ADMIN_PASSWORD", "admin123")
+    # DEFAULT_ADMIN_PASSWORD is intentionally not set with a default value
+    # to force administrators to set a secure password via environment variable
+    # DEFAULT_ADMIN_PASSWORD = os.environ.get("DEFAULT_ADMIN_PASSWORD", "admin123")
 
 
 class DevelopmentConfig(Config):
