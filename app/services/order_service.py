@@ -2,16 +2,25 @@
 
 from app.extensions import db
 from app.models.order import Order
+from app.models.product import Product
+from app.models.order_item import OrderItem
 from app.services.logging_service import log_activity
 
 
 class OrderService:
     @staticmethod
-    def create_order(data: dict, administrator_id: int = None) -> tuple:
+    def create_order(data: dict, administrator_id: int = None, products=None) -> tuple:
         """Create a new order.
 
-        Returns (order, error_message).
+        Args:
+            data: Dict with customer_name, customer_phone, customer_address, description, status, channel
+            administrator_id: ID of the administrator creating the order
+            products: List of dicts with product_id and quantity
+
+        Returns:
+            (order, error_message)
         """
+        # Generate order number
         last_order = Order.query.order_by(Order.id.desc()).first()
         if last_order:
             try:
@@ -22,29 +31,79 @@ class OrderService:
         else:
             order_number = "#1001"
 
-        total_amount = int(data.get("total_amount", 0) or 0)
-        if total_amount < 0:
-            return None, "مبلغ سفارش نمی‌تواند منفی باشد."
-
+        # Create order with basic info
         order = Order(
             order_number=order_number,
             customer_name=data.get("customer_name", "").strip(),
             customer_phone=data.get("customer_phone", "").strip() or None,
             customer_address=data.get("customer_address", "").strip() or None,
             description=data.get("description", "").strip() or None,
-            total_amount=total_amount,
             status=data.get("status", "pending"),
             channel=data.get("channel", "website"),
             administrator_id=administrator_id,
         )
+
+        # Validate and process products
+        if products:
+            order_items = []
+            total = 0
+
+            # Track product IDs to prevent duplicates
+            selected_product_ids = set()
+
+            for product_data in products:
+                product_id = product_data.get("product_id")
+                quantity = product_data.get("quantity", 1)
+
+                # Validate product exists and is active
+                product = Product.query.get(product_id)
+                if not product:
+                    db.session.rollback()
+                    return None, f"محصول با شناسه {product_id} پیدا نشد."
+
+                if product.stock_quantity < quantity:
+                    db.session.rollback()
+                    return None, f"موجودی کافی برای محصول {product.name} وجود ندارد. موجودی: {product.stock_quantity}"
+
+                # Prevent duplicate product IDs in the same order
+                if product_id in selected_product_ids:
+                    db.session.rollback()
+                    return None, f"محصول {product.name} به صورت خاص انتخاب شده است. لطفاً کمیتی افزایش دهید یا آن را حذف کنید."
+
+                selected_product_ids.add(product_id)
+
+                # Snapshot the unit price at order time
+                unit_price = product.price
+                subtotal = unit_price * quantity
+
+                order_item = OrderItem(
+                    order_id=order.id,
+                    product_id=product_id,
+                    quantity=quantity,
+                    unit_price=unit_price,
+                    subtotal=subtotal,
+                )
+                order_items.append(order_item)
+                total += subtotal
+
+            # Add all order items
+            for item in order_items:
+                db.session.add(item)
+
+        else:
+            # No products selected - total is 0
+            total = 0
+
+        order.total_amount = total
         db.session.add(order)
         db.session.commit()
 
+        # Log activity
         log_activity(
             administrator_id=administrator_id,
             action="create_order",
             category="order",
-            description=f"Order created: {order.order_number}",
+            description=f"Order created: {order.order_number} with {len(order_items) if products else 0} product(s)",
             entity_type="order",
             entity_id=order.id,
         )
@@ -55,23 +114,83 @@ class OrderService:
     def update_order(order: Order, data: dict, administrator_id: int = None) -> tuple:
         """Update an existing order.
 
-        Returns (order, error_message).
+        Args:
+            order: The order to update
+            data: Dict with customer_name, customer_phone, customer_address, description, status, channel
+            administrator_id: ID of the administrator updating the order
+
+        Returns:
+            (order, error_message)
         """
         old_status = order.status
 
+        # Update basic order fields
         order.customer_name = data.get("customer_name", order.customer_name).strip()
         order.customer_phone = data.get("customer_phone", order.customer_phone).strip() or None
         order.customer_address = data.get("customer_address", order.customer_address).strip() or None
         order.description = data.get("description", order.description).strip() or None
-        order.total_amount = int(data.get("total_amount", order.total_amount) or 0)
         order.status = data.get("status", order.status)
         order.channel = data.get("channel", order.channel)
+
+        # Handle products if provided
+        if "products" in data and data["products"] is not None:
+            products = data["products"]
+            # Remove existing items
+            OrderItem.query.filter_by(order_id=order.id).delete()
+
+            # Add new items
+            order_items = []
+            total = 0
+
+            selected_product_ids = set()
+
+            for product_data in products:
+                product_id = product_data.get("product_id")
+                quantity = product_data.get("quantity", 1)
+
+                # Validate product exists
+                product = Product.query.get(product_id)
+                if not product:
+                    db.session.rollback()
+                    return None, f"محصول با شناسه {product_id} پیدا نشد."
+
+                # Prevent duplicate product IDs
+                if product_id in selected_product_ids:
+                    db.session.rollback()
+                    return None, f"محصول {product.name} تکراری است."
+
+                selected_product_ids.add(product_id)
+
+                # Snapshot the unit price at order time
+                unit_price = product.price
+                subtotal = unit_price * quantity
+
+                order_item = OrderItem(
+                    order_id=order.id,
+                    product_id=product_id,
+                    quantity=quantity,
+                    unit_price=unit_price,
+                    subtotal=subtotal,
+                )
+                order_items.append(order_item)
+                total += subtotal
+
+            for item in order_items:
+                db.session.add(item)
+
+            order.total_amount = total
+        else:
+            # If no products provided, recalculate from existing items
+            if order.items:
+                order.total_amount = sum(item.subtotal for item in order.items)
+            # Otherwise keep existing total_amount
 
         if order.total_amount < 0:
             return None, "مبلغ سفارش نمی‌تواند منفی باشد."
 
         db.session.commit()
 
+        # Log activity
         log_activity(
             administrator_id=administrator_id,
             action="update_order",
