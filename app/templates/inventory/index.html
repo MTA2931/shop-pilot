@@ -101,68 +101,133 @@
 </div>
 
 <!-- Stock adjustment modal -->
-<div id="adjustModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); z-index:100; align-items:center; justify-content:center;">
-    <div style="background:var(--card); border-radius:12px; padding:24px; min-width:400px; max-width:90%; max-height:90vh; overflow-y:auto;">
-        <h3 style="margin-bottom:16px;">تغییر موجودی کالا</h3>
+<div id="adjustModal">
+    <div class="adjust-modal-content">
+
+        <h3>تغییر موجودی کالا</h3>
+
         <form method="POST" action="{{ url_for('inventory.adjust') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="product_id" id="adjProductId">
-            <div style="margin-bottom:12px;">
-                <strong style="display:block; margin-bottom:4px; font-size:13px;">نام کالا:</strong>
-                <span id="adjProductName" style="color:var(--muted);"></span>
+
+            <div class="adjust-product-info">
+                <strong>نام کالا:</strong>
+                <span id="adjProductName"></span>
             </div>
-            
-            <div style="margin-bottom:12px;">
-                <label style="display:block; margin-bottom:6px; font-size:13px;">نوع تغییر</label>
-                <div style="display:flex; gap:8px; align-items:center;">
-                    <button type="button" name="operation" value="increase" class="op-btn increase active" onclick="selectOperation('increase')">+</button>
-                    <input type="number" name="quantity_change" id="quantityInput" class="form-control" style="flex:1; height:36px; font-size:14px; padding:0 12px; direction:ltr;"
-                           placeholder="عدد دلخواه را وارد کنید:"
-                           min="1" required>
-                    <button type="button" name="operation" value="decrease" class="op-btn decrease" onclick="selectOperation('decrease')">-</button>
+
+            <div class="adjust-field">
+                <label>نوع تغییر</label>
+
+                <div class="operation-controls">
+                    <button
+                        type="button"
+                        name="operation"
+                        value="increase"
+                        class="op-btn increase active"
+                        onclick="selectOperation('increase')"
+                        aria-label="افزایش موجودی"
+                    >+</button>
+
+                    <input
+                        type="number"
+                        name="quantity_change"
+                        id="quantityInput"
+                        class="form-control"
+                        placeholder="عدد دلخواه را وارد کنید"
+                        min="1"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        name="operation"
+                        value="decrease"
+                        class="op-btn decrease"
+                        onclick="selectOperation('decrease')"
+                        aria-label="کاهش موجودی"
+                    >−</button>
                 </div>
-                <small style="display:block; margin-top:4px; color:var(--muted); font-size:12px;">عدد مثبت به ازای افزایش، منفی برای کاهش</small>
+
+                <small class="adjust-hint">
+                    نوع تغییر را انتخاب کنید و مقدار موردنظر را وارد کنید.
+                </small>
             </div>
-            
-            <div style="margin-bottom:12px;">
-                <label style="display:block; margin-bottom:6px; font-size:13px;">مقدار سریع</label>
-                <div style="display:flex; gap:4px;">
-                    <button type="button" class="quick-btn" onclick="setQuantity(10)">10 تا</button>
-                    <button type="button" class="quick-btn" onclick="setQuantity(25)">25 تا</button>
-                    <button type="button" class="quick-btn" onclick="setQuantity(50)">50 تا</button>
+
+            <div class="adjust-field">
+                <label>مقدار سریع</label>
+
+                <div class="quick-buttons">
+                    <button type="button" class="quick-btn" onclick="setQuantity(10)">
+                        10 تا
+                    </button>
+
+                    <button type="button" class="quick-btn" onclick="setQuantity(25)">
+                        25 تا
+                    </button>
+
+                    <button type="button" class="quick-btn" onclick="setQuantity(50)">
+                        50 تا
+                    </button>
                 </div>
             </div>
-            
-            <div style="margin-bottom:12px;">
-                <label style="display:block; margin-bottom:6px; font-size:13px;">دلیل تغییر</label>
-                <input type="text" name="reason" class="form-control" placeholder="دلیل تغییر موجودی">
+
+            <div class="adjust-field">
+                <label for="adjustReason">دلیل تغییر</label>
+
+                <input
+                    type="text"
+                    name="reason"
+                    id="adjustReason"
+                    class="form-control"
+                    placeholder="دلیل تغییر موجودی"
+                >
             </div>
-            
-            <div style="margin-bottom:12px;">
-                <label style="display:block; margin-bottom:6px; font-size:13px;">یادداشت</label>
-                <input type="text" name="notes" class="form-control" placeholder="یادداشت اضافی (اختیاری)">
+
+            <div class="adjust-field">
+                <label for="adjustNotes">یادداشت</label>
+
+                <input
+                    type="text"
+                    name="notes"
+                    id="adjustNotes"
+                    class="form-control"
+                    placeholder="یادداشت اضافی (اختیاری)"
+                >
             </div>
-            
-            <div style="display:flex; gap:8px; justify-content:flex-end;">
-                <button type="button" class="btn" style="background:var(--bg);color:var(--text);height:36px;padding:0 16px;" onclick="closeAdjustModal()">لغو</button>
-                <button type="submit" class="btn" style="height:36px;">ثبت تغییر</button>
+
+            <div class="adjust-actions">
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="closeAdjustModal()"
+                >
+                    لغو
+                </button>
+
+                <button type="submit" class="btn btn-primary">
+                    ثبت تغییر
+                </button>
             </div>
+
         </form>
     </div>
 </div>
 
 <script>
 function openAdjustModal(productId, productName) {
+    const modal = document.getElementById('adjustModal');
+
     document.getElementById('adjProductId').value = productId;
     document.getElementById('adjProductName').textContent = productName;
-    // Reset the modal
-    selectOperation('increase'); // Default to increase
     document.getElementById('quantityInput').value = '';
-    document.getElementById('adjustModal').style.display = 'flex';
+
+    selectOperation('increase');
+
+    modal.classList.add('show');
 }
 
 function closeAdjustModal() {
-    document.getElementById('adjustModal').style.display = 'none';
+    document.getElementById('adjustModal').classList.remove('show');
 }
 
 // Select operation: 'increase' or 'decrease'
