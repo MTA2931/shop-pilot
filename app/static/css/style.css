@@ -524,6 +524,19 @@ img, svg, video, canvas { max-width: 100%; }
     color: var(--text);
 }
 
+.icon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.icon-btn svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
 /* Mobile overlay (shown while the off-canvas sidebar is open) */
 .mobile-overlay {
     display: none;
