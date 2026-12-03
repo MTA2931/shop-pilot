@@ -53,7 +53,7 @@
                     <td>{{ product.name }}</td>
                     <td class="mono">{{ product.sku }}</td>
                     <td>{{ product.category or '-' }}</td>
-                    <td>{{ product.price }}</td>
+                    <td>{{ product.price | persian_number }}</td>
                     <td>
                         <span class="pill {% if product.stock_quantity <= 0 %}red{% elif product.is_low_stock() %}orange{% else %}green{% endif %}">
                             {{ product.stock_quantity }}
