@@ -4,8 +4,6 @@
 import os
 import sys
 from dotenv import load_dotenv
-
-# Load .env file if present (never committed to version control)
 load_dotenv()
 
 from app import create_app
