@@ -71,12 +71,29 @@ def create():
             "customer_phone": request.form.get("customer_phone", "").strip(),
             "customer_address": request.form.get("customer_address", "").strip(),
             "description": request.form.get("description", "").strip(),
-            "total_amount": request.form.get("total_amount", 0),
             "status": request.form.get("status", "pending"),
             "channel": request.form.get("channel", "website"),
         }
 
-        order, error = OrderService.create_order(data, administrator_id=current_user.id)
+        # Get products from the form
+        products = []
+        # The form will send product data as a list, we need to parse it
+        # Each product has: product_id, quantity
+        product_ids = request.form.getlist("product_id")
+        product_quantities = request.form.getlist("quantity")
+
+        for i, pid in enumerate(product_ids):
+            if pid and pid.strip():
+                try:
+                    qty = int(product_quantities[i]) if i < len(product_quantities) else 1
+                    products.append({
+                        "product_id": int(pid),
+                        "quantity": max(qty, 1)
+                    })
+                except (ValueError, IndexError):
+                    pass
+
+        order, error = OrderService.create_order(data, administrator_id=current_user.id, products=products)
         if error:
             flash(error, "danger")
             return render_template("orders/create.html", order_data=data)
@@ -113,12 +130,27 @@ def edit(order_id):
             "customer_phone": request.form.get("customer_phone", "").strip(),
             "customer_address": request.form.get("customer_address", "").strip(),
             "description": request.form.get("description", "").strip(),
-            "total_amount": request.form.get("total_amount", 0),
             "status": request.form.get("status", order.status),
             "channel": request.form.get("channel", "website"),
         }
 
-        order, error = OrderService.update_order(order, data, administrator_id=current_user.id)
+        # Get products from the form
+        products = []
+        product_ids = request.form.getlist("product_id")
+        product_quantities = request.form.getlist("quantity")
+
+        for i, pid in enumerate(product_ids):
+            if pid and pid.strip():
+                try:
+                    qty = int(product_quantities[i]) if i < len(product_quantities) else 1
+                    products.append({
+                        "product_id": int(pid),
+                        "quantity": max(qty, 1)
+                    })
+                except (ValueError, IndexError):
+                    pass
+
+        order, error = OrderService.update_order(order, data, administrator_id=current_user.id, products=products)
         if error:
             flash(error, "danger")
             return render_template("orders/edit.html", order=order, order_data=data)
