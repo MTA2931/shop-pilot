@@ -50,7 +50,7 @@ def login():
 
         # Regenerate session to prevent session fixation
         from flask import session
-        session.regenerate()
+        session.clear()
 
         # Force password change for default administrator
         if admin.must_change_password:
