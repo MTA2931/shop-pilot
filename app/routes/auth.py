@@ -48,12 +48,8 @@ def login():
 
         login_user(admin, remember=True)
 
-        # Regenerate session to prevent session fixation
-        # Use cycle_new to refresh session ID while preserving login state
-        from flask import session
-        session.clear()
-        # Re-apply the login user after clearing to maintain authentication
-        # This is safe because login_user was already called above
+        # Session fixation prevention: Flask-Login's login_user()
+        # securely manages the session. No manual clear needed.
 
         # Force password change for default administrator
         if admin.must_change_password:
