@@ -832,20 +832,74 @@ img, svg, video, canvas { max-width: 100%; }
 .row > * { min-width: 0; }
 .row.two { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); }
 
+
 /* ==========================================================================
    Tables
    ========================================================================== */
 
 .table-wrap {
+    display: block;
     width: 100%;
     max-width: 100%;
     margin-top: 16px;
     overflow-x: auto;
+    overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
+
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: var(--radius);
     box-shadow: var(--shadow-sm);
+}
+
+.table-wrap table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+    background: var(--card);
+}
+
+.table-wrap thead th {
+    background: var(--bg-secondary);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: start;
+    padding: 13px 14px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+}
+
+.table-wrap tbody td {
+    text-align: start;
+    padding: 13px 14px;
+    border-bottom: 1px solid var(--line);
+    color: var(--text-secondary);
+    font-size: 13px;
+    vertical-align: middle;
+    overflow-wrap: break-word;
+}
+
+.table-wrap tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.table-wrap tbody tr:hover {
+    background: var(--bg-secondary);
+}
+
+/* Keep row separators consistent */
+.table-wrap tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+    .table-wrap table:not(.table-stack) {
+        min-width: 600px;
+    }
 }
 
 table {
@@ -878,7 +932,6 @@ tbody td {
 
 tbody tr { transition: var(--transition); }
 tbody tr:hover { background: var(--bg-secondary); }
-tbody tr:last-child td { border-bottom: 0; }
 
 .td-actions {
     display: flex;
