@@ -128,18 +128,18 @@ class Administrator(UserMixin, db.Model):
         if cls.query.count() == 0:
             default_username = current_app.config.get("DEFAULT_ADMIN_USERNAME", "Admin")
             default_password = current_app.config.get("DEFAULT_ADMIN_PASSWORD")
-    if not default_password:
-        raise RuntimeError("DEFAULT_ADMIN_PASSWORD must be set in configuration. No default password allowed.")
+        if not default_password:
+            raise RuntimeError("DEFAULT_ADMIN_PASSWORD must be set in configuration. No default password allowed.")
 
-        admin = cls(
-            username=default_username,
-            role="super_admin",
-            is_active=True,
-            must_change_password=True,
-        )
-        admin.set_password(default_password)
-        db.session.add(admin)
-        db.session.commit()
+            admin = cls(
+                username=default_username,
+                role="super_admin",
+                is_active=True,
+                must_change_password=True,
+            )
+            admin.set_password(default_password)
+            db.session.add(admin)
+            db.session.commit()
 
     @classmethod
     def count_active_super_admins(cls):
