@@ -59,6 +59,9 @@ def change_password_settings():
 
         success, error = change_password(current_user, current_password, new_password)
         if success:
+            # Regenerate session after password change to invalidate old session
+            from flask import session
+            session.regenerate()
             flash("رمز عبور با موفقیت تغییر کرد.", "success")
             return redirect(url_for("settings.profile"))
         else:
