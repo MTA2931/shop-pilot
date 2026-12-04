@@ -6,17 +6,35 @@
 {% block page_subtitle %}شما به این صفحه دسترسی ندارید.{% endblock %}
 
 {% block content %}
-<div class="card" style="max-width: 500px; margin: 40px auto; text-align: center;">
-    <div class="stat-ico" style="background: var(--red-soft); color: var(--red); margin: 0 auto 20px;">
-        <i class="fa-solid fa-triangle-exclamation" style="font-size: 24px;"></i>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/error.css') }}">
+
+<div class="error-page error-page--403" id="error-page">
+    <div class="error-card" id="error-card">
+        <span class="error-code" aria-hidden="true">۴۰۳</span>
+
+        <div class="error-icon-wrap">
+            <div class="error-icon">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+        </div>
+
+        <h3 class="error-title">خطای ۴۰۳ - دسترسی محدود</h3>
+        <p class="error-text">شما مجاز به دسترسی به این صفحه نیستید.</p>
+
+        {% if message %}
+        <p class="error-message" id="error-message">{{ message }}</p>
+        {% endif %}
+
+        <div class="error-actions">
+            <a href="{{ url_for('dashboard.index') }}" class="error-btn error-btn--primary">
+                <i class="fa-solid fa-house"></i>
+                بازگشت به داشبورد
+            </a>
+            <button type="button" class="error-btn error-btn--ghost" onclick="history.back()">
+                <i class="fa-solid fa-arrow-right"></i>
+                صفحه قبل
+            </button>
+        </div>
     </div>
-    <h3>خطای ۴۰۳ - دسترسی محدود</h3>
-    <p class="muted">شما مجاز به دسترسی به این صفحه نیستید.</p>
-    {% if message %}
-    <p>{{ message }}</p>
-    {% endif %}
-    <a href="{{ url_for('dashboard.index') }}" class="btn">بازگشت به داشبورد</a>
 </div>
 {% endblock %}
-
-
