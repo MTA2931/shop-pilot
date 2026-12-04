@@ -44,13 +44,13 @@ class OrderService:
         )
 
         # Validate and process products
+        order_items = []
+        total = 0
+
+        # Track product IDs to prevent duplicates
+        selected_product_ids = set()
+
         if products:
-            order_items = []
-            total = 0
-
-            # Track product IDs to prevent duplicates
-            selected_product_ids = set()
-
             for product_data in products:
                 product_id = product_data.get("product_id")
                 quantity = product_data.get("quantity", 1)
@@ -58,16 +58,13 @@ class OrderService:
                 # Validate product exists and is active
                 product = Product.query.get(product_id)
                 if not product:
-                    db.session.rollback()
                     return None, f"محصول با شناسه {product_id} پیدا نشد."
 
                 if product.stock_quantity < quantity:
-                    db.session.rollback()
                     return None, f"موجودی کافی برای محصول {product.name} وجود ندارد. موجودی: {product.stock_quantity}"
 
                 # Prevent duplicate product IDs in the same order
                 if product_id in selected_product_ids:
-                    db.session.rollback()
                     return None, f"محصول {product.name} به صورت خاص انتخاب شده است. لطفاً کمیتی افزایش دهید یا آن را حذف کنید."
 
                 selected_product_ids.add(product_id)
@@ -86,16 +83,20 @@ class OrderService:
                 order_items.append(order_item)
                 total += subtotal
 
-            # Add all order items
-            for item in order_items:
-                db.session.add(item)
-
-        else:
-            # No products selected - total is 0
-            total = 0
-
-        order.total_amount = total
+        # Add order first to generate ID, then add items
         db.session.add(order)
+        db.session.flush()  # Flush to generate order.id without full commit
+
+        # Add all order items with the now-available order.id
+        for item in order_items:
+            item.order_id = order.id  # Ensure correct order_id
+            db.session.add(item)
+
+        # Calculate total from items (authoritative source)
+        if order_items:
+            total = sum(item.subtotal for item in order_items)
+        order.total_amount = total
+
         db.session.commit()
 
         # Log activity
