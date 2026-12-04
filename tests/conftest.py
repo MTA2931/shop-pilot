@@ -16,6 +16,11 @@ def app():
     # Override the database URI for testing
     import config as config_module
     config_module.TestingConfig.SQLALCHEMY_DATABASE_URI = f"sqlite:///{db_path}"
+    config_module.TestingConfig.TESTING = True
+    config_module.TestingConfig.DEBUG = True
+    config_module.TestingConfig.DEFAULT_ADMIN_PASSWORD = "admin123"
+    config_module.TestingConfig.WTF_CSRF_SECRET_KEY = "test-csrf-secret-key"
+    config_module.TestingConfig.SECRET_KEY = "test-secret-key"
 
     app = create_app("testing")
     with app.app_context():
