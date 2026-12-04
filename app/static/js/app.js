@@ -2,7 +2,7 @@
 
 document.addEventListener('DOMContentLoaded', function() {
     // Theme toggle
-    const root = document.documentElement;
+    const root = document.body;
     const themeBtn = document.getElementById('theme');
 
     try {
