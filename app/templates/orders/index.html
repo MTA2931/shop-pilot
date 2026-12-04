@@ -39,7 +39,7 @@
                 <tr>
                     <th>شماره سفارش</th>
                     <th>مشتری</th>
-                    <th>توضیحات</th>
+                    <th>محصولات</th>
                     <th>مبلغ</th>
                     <th>تاریخ</th>
                     <th>وضعیت</th>
@@ -51,7 +51,18 @@
                 <tr>
                     <td class="mono">{{ order.order_number }}</td>
                     <td>{{ order.customer_name }}</td>
-                    <td>{{ order.description or '-' }}</td>
+                    <td style="font-size: 11px;">
+                        {% if order.items|length > 0 %}
+                            {% set first_item = order.items[0] %}
+                            {% if first_item.product %}
+                                {{ first_item.product.name }}{% if order.items|length > 1 %} + {{ order.items|length - 1 }} Others{% endif %}
+                            {% else %}
+                                محصول حذف شده
+                            {% endif %}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
                     <td>{{ order.total_amount | persian_number }}</td>
                     <td>{{ order.created_at | jalali_date }}</td>
                     <td>
