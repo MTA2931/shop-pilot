@@ -13,7 +13,7 @@ class OrderItem(db.Model):
         db.Integer, db.ForeignKey("orders.id", ondelete="CASCADE"), nullable=False, index=True
     )
     product_id = db.Column(
-        db.Integer, db.ForeignKey("products.id", ondelete="SET NULL"), nullable=False, index=True
+        db.Integer, db.ForeignKey("products.id", ondelete="SET NULL"), nullable=True, index=True
     )
     quantity = db.Column(db.Integer, nullable=False)
     unit_price = db.Column(db.BigInteger, nullable=False)  # Snapshot of price at order time
