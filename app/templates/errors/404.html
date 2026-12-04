@@ -6,12 +6,31 @@
 {% block page_subtitle %}صفحه‌ای که به دنبال آن هستید موجود نیست.{% endblock %}
 
 {% block content %}
-<div class="card" style="max-width: 500px; margin: 40px auto; text-align: center;">
-    <div class="stat-ico" style="background: var(--orange-soft); color: var(--orange); margin: 0 auto 20px;">
-        <i class="fa-solid fa-magnifying-glass" style="font-size: 24px;"></i>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/error.css') }}">
+
+<div class="error-page error-page--404" id="error-page">
+    <div class="error-card" id="error-card">
+        <span class="error-code" aria-hidden="true">۴۰۴</span>
+
+        <div class="error-icon-wrap">
+            <div class="error-icon">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+        </div>
+
+        <h3 class="error-title">خطای ۴۰۴ - صفحه یافت نشد</h3>
+        <p class="error-text">آدرس درخواستی در سیستم پیدا نشد.</p>
+
+        <div class="error-actions">
+            <a href="{{ url_for('dashboard.index') }}" class="error-btn error-btn--primary">
+                <i class="fa-solid fa-house"></i>
+                بازگشت به داشبورد
+            </a>
+            <button type="button" class="error-btn error-btn--ghost" onclick="history.back()">
+                <i class="fa-solid fa-arrow-right"></i>
+                صفحه قبل
+            </button>
+        </div>
     </div>
-    <h3>خطای ۴۰۴ - صفحه یافت نشد</h3>
-    <p class="muted">آدرس درخواستی در سیستم پیدا نشد.</p>
-    <a href="{{ url_for('dashboard.index') }}" class="btn">بازگشت به داشبورد</a>
 </div>
 {% endblock %}
