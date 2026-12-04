@@ -97,6 +97,17 @@ document.addEventListener('DOMContentLoaded', function() {
     var availableProducts = {{ available_products|tojson|safe }};
     var orderItems = {{ order_items|tojson|safe }};
     
+    // Populate product-select dropdown with available products
+    var productSelect = document.getElementById('product-select');
+    if (productSelect) {
+        availableProducts.forEach(function(product) {
+            var option = document.createElement('option');
+            option.value = product.id;
+            option.textContent = product.name;
+            productSelect.appendChild(option);
+        });
+    }
+    
     renderProducts();
     updateTotal();
     
