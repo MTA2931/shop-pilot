@@ -1,0 +1,47 @@
+
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{% block error_title %}خطا{% endblock %} - {{ shop_name|default('') }}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/error.css') }}">
+    {% block error_extra_css %}{% endblock %}
+</head>
+<body class="error-body" id="error-body" data-theme="{{ session.get('theme', 'light') }}">
+
+    <div class="error-layout" id="error-layout">
+
+        <header class="error-header" id="error-header">
+            <div class="error-brand" id="error-brand">
+                <div class="error-brand-logo">
+                    <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="">
+                </div>
+                <span class="error-brand-name">{{ shop_name|default('') }}</span>
+            </div>
+        </header>
+
+        <main class="error-main" id="error-main">
+            {% block error_content %}{% endblock %}
+        </main>
+
+        <footer class="error-footer" id="error-footer">
+            <span>© تمام حقوق این سایت محفوظ است</span>
+            <span class="error-footer-sep" aria-hidden="true">•</span>
+            <span>توسعه داده شده توسط MTA</span>
+        </footer>
+
+    </div>
+
+    {% block error_extra_js %}{% endblock %}
+</body>
+</html>
+
