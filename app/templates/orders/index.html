@@ -55,7 +55,7 @@
                         {% if order.items.count() > 0 %}
                             {% set first_item = order.items.first() %}
                             {% if first_item.product %}
-                                {{ first_item.product.name }}{% if order.items.count() > 1 %} + {{ order.items.count() - 1 }} Others{% endif %}
+                                {{ first_item.product.name }}{% if order.items.count() > 1 %} + {{ order.items.count() - 1 }} محصول دیگه{% endif %}
                             {% else %}
                                 محصول حذف شده
                             {% endif %}
