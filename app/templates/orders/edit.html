@@ -90,3 +90,114 @@
     </form>
 </div>
 {% endblock %}
+
+{% block bottom_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var availableProducts = {{ available_products|tojson|safe }};
+    var orderItems = {{ order_items|tojson|safe }};
+    
+    renderProducts();
+    updateTotal();
+    
+    document.getElementById('add-product-btn').addEventListener('click', function() {
+        var productSelect = document.getElementById('product-select');
+        if (!productSelect) return;
+        
+        var productId = productSelect.value;
+        if (!productId) {
+            alert('لطفاً یک محصول انتخاب کنید');
+            return;
+        }
+        
+        var existing = orderItems.find(function(item) { return item.product_id == productId; });
+        if (existing) {
+            existing.quantity++;
+        } else {
+            var product = availableProducts.find(function(p) { return p.id == productId; });
+            if (product) {
+                orderItems.push({
+                    product_id: productId,
+                    product_name: product.name,
+                    unit_price: product.price,
+                    quantity: 1
+                });
+            }
+        }
+        
+        renderProducts();
+        updateTotal();
+    });
+    
+    document.addEventListener('change', function(e) {
+        if (e.target.classList.contains('quantity-input')) {
+            var productId = parseInt(e.target.dataset.productId);
+            var newQty = parseInt(e.target.value);
+            
+            if (isNaN(newQty) || newQty < 1) {
+                newQty = 1;
+                e.target.value = 1;
+            }
+            
+            var item = orderItems.find(function(i) { return i.product_id === productId; });
+            if (item) {
+                item.quantity = newQty;
+            }
+            
+            renderProducts();
+            updateTotal();
+        }
+    }, true);
+    
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('remove-product')) {
+            var productId = parseInt(e.target.dataset.productId);
+            orderItems = orderItems.filter(function(item) { return item.product_id !== productId; });
+            renderProducts();
+            updateTotal();
+        }
+    }, true);
+    
+    function renderProducts() {
+        var productSection = document.getElementById('product-section');
+        var productTotal = document.getElementById('product-total');
+        
+        if (orderItems.length === 0) {
+            productSection.innerHTML = '<div class="empty-state" style="color: var(--muted); padding: 20px; text-align: center;"><i class="fa-solid fa-box-open" style="font-size: 24px; margin-bottom: 8px;"></i><span>محصولی انتخاب نشده است</span></div>';
+            productTotal.style.display = 'none';
+            return;
+        }
+        
+        var html = '';
+        var total = 0;
+        var totalQty = 0;
+        
+        orderItems.forEach(function(item, index) {
+            var subtotal = item.unit_price * item.quantity;
+            total += subtotal;
+            totalQty += item.quantity;
+            
+            html += '<div class="product-row" style="display: grid; grid-template-columns: auto 1fr auto auto; gap: 12px; padding: 8px; border-bottom: 1px solid var(--line); margin-bottom: 8px; align-items: center;">';
+            html += '<div style="font-size: 13px; color: var(--text);"><strong>' + item.product_name + '</strong></div>';
+            html += '<div style="font-size: 13px; color: var(--muted);">' + item.unit_price.toLocaleString() + ' تومان</div>';
+            html += '<div style="display: flex; align-items: center; gap: 8px;"><input type="number" class="quantity-input" min="1" value="' + item.quantity + '" data-product-id="' + item.product_id + '" style="width: 50px; text-align: center;"><span style="font-size: 12px; color: var(--muted);">تک</span></div>';
+            html += '<div style="font-size: 13px; font-weight: bold; color: var(--primary);">' + subtotal.toLocaleString() + ' تومان</div>';
+            html += '<button type="button" class="remove-product" data-product-id="' + item.product_id + '" style="background: none; border: none; color: var(--danger); font-size: 12px; cursor: pointer;">×</button>';
+            html += '</div>';
+        });
+        
+        productSection.innerHTML = html;
+        productTotal.style.display = 'block';
+        document.getElementById('order-total').textContent = total.toLocaleString();
+        document.getElementById('total-item-count').textContent = 'تعداد کل: ' + totalQty;
+    }
+    
+    function updateTotal() {
+        var total = 0;
+        orderItems.forEach(function(item) { total += item.unit_price * item.quantity; });
+        document.getElementById('order-total').textContent = total.toLocaleString();
+        document.getElementById('total-item-count').textContent = 'تعداد کل: ' + orderItems.length;
+    }
+});
+</script>
+{% endblock %}
