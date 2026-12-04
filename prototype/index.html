@@ -299,14 +299,14 @@
 
     <script>
     // Theme toggle
-    const root = document.documentElement, themeBtn = document.getElementById('theme');
-    try { const t = localStorage.getItem('theme'); if (t) root.dataset.theme = t; } catch (e) {}
-    const syncIcon = () => themeBtn.innerHTML = root.dataset.theme === 'dark'
+    const root = document.body, themeBtn = document.getElementById('theme');
+    try { const t = localStorage.getItem('theme'); if (t) root.setAttribute('data-theme', t); } catch (e) {}
+    const syncIcon = () => themeBtn.innerHTML = root.getAttribute('data-theme') === 'dark'
         ? '<i class="fa-regular fa-sun"></i>' : '<i class="fa-regular fa-moon"></i>';
     syncIcon();
     themeBtn.addEventListener('click', () => {
-        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-        try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+        root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+        try { localStorage.setItem('theme', root.getAttribute('data-theme')); } catch (e) {}
         syncIcon();
     });
 
