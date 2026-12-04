@@ -6,12 +6,31 @@
 {% block page_subtitle %}خطایی در پردازش درخواست به وجود آمد.{% endblock %}
 
 {% block content %}
-<div class="card" style="max-width: 500px; margin: 40px auto; text-align: center;">
-    <div class="stat-ico" style="background: var(--red-soft); color: var(--red); margin: 0 auto 20px;">
-        <i class="fa-solid fa-circle-exclamation" style="font-size: 24px;"></i>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/error.css') }}">
+
+<div class="error-page error-page--500" id="error-page">
+    <div class="error-card" id="error-card">
+        <span class="error-code" aria-hidden="true">۵۰۰</span>
+
+        <div class="error-icon-wrap">
+            <div class="error-icon">
+                <i class="fa-solid fa-server"></i>
+            </div>
+        </div>
+
+        <h3 class="error-title">خطای ۵۰۰ - خطای سرور</h3>
+        <p class="error-text">خطایی در سمت سرور رخ داد. لطفا دوباره تلاش کنید.</p>
+
+        <div class="error-actions">
+            <a href="{{ url_for('dashboard.index') }}" class="error-btn error-btn--primary">
+                <i class="fa-solid fa-house"></i>
+                بازگشت به داشبورد
+            </a>
+            <button type="button" class="error-btn error-btn--ghost" onclick="location.reload()">
+                <i class="fa-solid fa-rotate-right"></i>
+                تلاش دوباره
+            </button>
+        </div>
     </div>
-    <h3>خطای ۵۰۰ - خطای سرور</h3>
-    <p class="muted">خطایی در سمت سرور رخ داد. لطفا دوباره تلاش کنید.</p>
-    <a href="{{ url_for('dashboard.index') }}" class="btn">بازگشت به داشبورد</a>
 </div>
 {% endblock %}
