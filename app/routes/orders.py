@@ -65,6 +65,13 @@ def index():
 @login_required
 def create():
     """Create a new order."""
+    # Pass available products to the template
+    from app.models.product import Product
+    available_products = Product.query.all()
+    
+    # Pass existing order items (empty for new order)
+    order_items = []
+    
     if request.method == "POST":
         data = {
             "customer_name": request.form.get("customer_name", "").strip(),
@@ -77,8 +84,6 @@ def create():
 
         # Get products from the form
         products = []
-        # The form will send product data as a list, we need to parse it
-        # Each product has: product_id, quantity
         product_ids = request.form.getlist("product_id")
         product_quantities = request.form.getlist("quantity")
 
@@ -96,12 +101,12 @@ def create():
         order, error = OrderService.create_order(data, administrator_id=current_user.id, products=products)
         if error:
             flash(error, "danger")
-            return render_template("orders/create.html", order_data=data)
+            return render_template("orders/create.html", order_data=data, available_products=available_products, order_items=order_items)
 
         flash("سفارش با موفقیت ایجاد شد.", "success")
         return redirect(url_for("orders.index"))
 
-    return render_template("orders/create.html")
+    return render_template("orders/create.html", available_products=available_products, order_items=order_items)
 
 
 @orders_bp.route("/<int:order_id>")
@@ -124,6 +129,21 @@ def edit(order_id):
         flash("سفارش یافت نشد.", "danger")
         return redirect(url_for("orders.index"))
 
+    # Pass available products to the template
+    from app.models.product import Product
+    available_products = Product.query.all()
+    
+    # Pass existing order items data for pre-population
+    order_items = []
+    if order.items:
+        for item in order.items:
+            order_items.append({
+                "product_id": item.product_id,
+                "product_name": item.product.name if item.product else "Unknown",
+                "unit_price": item.unit_price,
+                "quantity": item.quantity
+            })
+    
     if request.method == "POST":
         data = {
             "customer_name": request.form.get("customer_name", "").strip(),
@@ -153,12 +173,12 @@ def edit(order_id):
         order, error = OrderService.update_order(order, data, administrator_id=current_user.id, products=products)
         if error:
             flash(error, "danger")
-            return render_template("orders/edit.html", order=order, order_data=data)
+            return render_template("orders/edit.html", order=order, order_data=data, available_products=available_products, order_items=order_items)
 
         flash("سفارش با موفقیت به‌روزرسانی شد.", "success")
         return redirect(url_for("orders.index"))
 
-    return render_template("orders/edit.html", order=order)
+    return render_template("orders/edit.html", order=order, available_products=available_products, order_items=order_items)
 
 
 @orders_bp.route("/<int:order_id>/delete", methods=["POST"])
