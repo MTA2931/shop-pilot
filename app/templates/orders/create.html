@@ -80,6 +80,11 @@
                 <span id="order-total" class="mono" style="font-weight: margin-left: 16px; color: var(--primary);"></span>
                 <small class="text-muted" id="total-item-count" style="margin-left: 24px;">تعداد کل: 0</small>
             </div>
+
+            <!-- Hidden inputs for form submission -->
+            <div id="hidden-product-inputs" style="display: none;">
+                <!-- Product IDs and quantities will be injected here by JavaScript -->
+            </div>
         </div>
 
         <div class="form-actions">
@@ -172,6 +177,25 @@ document.addEventListener('DOMContentLoaded', function() {
     function renderProducts() {
         var productSection = document.getElementById('product-section');
         var productTotal = document.getElementById('product-total');
+        var hiddenContainer = document.getElementById('hidden-product-inputs');
+        
+        // Update hidden inputs with current order items
+        if (hiddenContainer) {
+            hiddenContainer.innerHTML = '';
+            orderItems.forEach(function(item, index) {
+                var input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'product_id';
+                input.value = item.product_id;
+                hiddenContainer.appendChild(input);
+                
+                var qtyInput = document.createElement('input');
+                qtyInput.type = 'hidden';
+                qtyInput.name = 'quantity';
+                qtyInput.value = item.quantity;
+                hiddenContainer.appendChild(qtyInput);
+            });
+        }
         
         if (orderItems.length === 0) {
             productSection.innerHTML = '<div class="empty-state" style="color: var(--muted); padding: 20px; text-align: center;"><i class="fa-solid fa-box-open" style="font-size: 24px; margin-bottom: 8px;"></i><span>محصولی انتخاب نشده است</span></div>';
