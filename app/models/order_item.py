@@ -31,7 +31,7 @@ class OrderItem(db.Model):
 
     # Relationships using back_populates
     order = db.relationship("Order", back_populates="items", lazy="select")
-    product = db.relationship("Product", backref="order_items", lazy="select")
+    product = db.relationship("Product", back_populates="order_items", lazy="select")
 
     # Order item statuses
     def __repr__(self):
