@@ -44,8 +44,12 @@ class Order(db.Model):
     administrator = db.relationship("Administrator", backref="orders", lazy="select")
 
     # Order items relationship - one order can have multiple items
+    # Using back_populates to avoid backref conflicts
     items = db.relationship(
-        "OrderItem", backref="order", lazy="dynamic", cascade="all, delete-orphan"
+        "OrderItem",
+        back_populates="order",
+        lazy="dynamic",
+        cascade="all, delete-orphan",
     )
 
     # Order statuses
