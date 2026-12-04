@@ -42,8 +42,50 @@
         <h4 style="font-size:13px; color:var(--muted); margin-bottom:12px;">توضیحات سفارش</h4>
         <div style="background:var(--bg); padding:16px; border-radius:8px; line-height:1.6; white-space:pre-wrap;">{{ order.description or 'بدون توضیح' }}</div>
     </div>
+
+    {% if order.items %}
+    <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line);">
+        <h4 style="font-size:13px; color:var(--muted); margin-bottom:8px;\">محصولات سفارش</h4>
+        <div style="max-height: 200px; overflow-y: auto;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: var(--bg);">
+                        <th style="padding: 8px; text-align: left; font-size: 12px; color: var(--muted);">محصول</th>
+                        <th style="padding: 8px; text-align: center; font-size: 12px; color: var(--muted);">تعداد</th>
+                        <th style="padding: 8px; text-align: right; font-size: 12px; color: var(--muted);">قیمت واحد</th>
+                        <th style="padding: 8px; text-align: right; font-size: 12px; color: var(--muted);">مبلغ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items %}
+                    {% if item.product %}
+                    <tr style="border-bottom: 1px solid var(--line);">
+                        <td style="padding: 8px; font-size: 12px;">
+                            <strong>{{ item.product.name }}</strong>
+                        </td>
+                        <td style="padding: 8px; text-align: center; font-size: 12px;">{{ item.quantity }}</td>
+                        <td style="padding: 8px; text-align: right; font-size: 12px;">{{ item.unit_price | comma }} تومان</td>
+                        <td style="padding: 8px; text-align: right; font-size: 12px;">{{ item.subtotal | comma }} تومان</td>
+                    </tr>
+                    {% else %}
+                    <tr style="border-bottom: 1px solid var(--line); color: var(--muted);">
+                        <td style="padding: 8px; font-size: 12px;">محصول حذف شده ({{ item.product_id }})</td>
+                        <td style="padding: 8px; text-align: center; font-size: 12px;">{{ item.quantity }}</td>
+                        <td style="padding: 8px; text-align: right; font-size: 12px;">{{ item.unit_price | comma }} تومان</td>
+                        <td style="padding: 8px; text-align: right; font-size: 12px;">{{ item.subtotal | comma }} تومان</td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line);">
+            <p style="font-size: 13px; margin: 0;">
+                <strong>مبلغ کل:</strong> {{ order.total_amount | comma }} تومان
+            </p>
+        </div>
+    </div>
+    {% endif %}
 </div>
 {% endblock %}
-
-
-
