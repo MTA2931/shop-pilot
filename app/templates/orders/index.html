@@ -52,10 +52,10 @@
                     <td class="mono">{{ order.order_number }}</td>
                     <td>{{ order.customer_name }}</td>
                     <td style="font-size: 11px;">
-                        {% if order.items|length > 0 %}
-                            {% set first_item = order.items[0] %}
+                        {% if order.items.count() > 0 %}
+                            {% set first_item = order.items.first() %}
                             {% if first_item.product %}
-                                {{ first_item.product.name }}{% if order.items|length > 1 %} + {{ order.items|length - 1 }} Others{% endif %}
+                                {{ first_item.product.name }}{% if order.items.count() > 1 %} + {{ order.items|count() - 1 }} Others{% endif %}
                             {% else %}
                                 محصول حذف شده
                             {% endif %}
