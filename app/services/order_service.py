@@ -60,6 +60,10 @@ class OrderService:
                 if not product:
                     return None, f"محصول با شناسه {product_id} پیدا نشد."
 
+                # Validate quantity is a positive integer
+                if quantity < 1:
+                    return None, f"تعداد محصول {product.name} باید больше از ۰ باشد."
+
                 if product.stock_quantity < quantity:
                     return None, f"موجودی کافی برای محصول {product.name} وجود ندارد. موجودی: {product.stock_quantity}"
 
