@@ -14,72 +14,94 @@
 {% endblock %}
 
 {% block content %}
-{# One source of truth for the selected values: form data after an error, otherwise the saved order #}
-{% set current_channel = order_data.channel if order_data else order.channel %}
-{% set current_status = order_data.status if order_data else order.status %}
-
 <div class="card form-card">
     <form method="POST" action="{{ url_for('orders.edit', order_id=order.id) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
         <div class="form-grid">
             <div class="form-group">
-                <label class="form-label" for="order_number">شماره سفارش</label>
+                <label class="form-label" for="order_number">
+                    شماره سفارش <span class="form-label-note">(خودکار)</span>
+                </label>
                 <input type="text" id="order_number" class="form-control input-ltr"
                        value="{{ order.order_number }}" readonly tabindex="-1">
             </div>
 
             <div class="form-group">
                 <label class="form-label" for="customer_name">نام مشتری</label>
-                <input type="text" id="customer_name" name="customer_name" class="form-control" required
+                <input type="text" id="customer_name" name="customer_name"
+                       class="form-control" required
+                       placeholder="نام و نام خانوادگی مشتری"
                        value="{{ order_data.customer_name if order_data else order.customer_name }}">
             </div>
 
             <div class="form-group">
                 <label class="form-label" for="customer_phone">تلفن مشتری</label>
-                <input type="tel" id="customer_phone" name="customer_phone" class="form-control input-ltr"
-                       inputmode="tel"
+                <input type="tel" id="customer_phone" name="customer_phone"
+                       class="form-control input-ltr"
+                       placeholder="شماره تماس" inputmode="tel"
                        value="{{ order_data.customer_phone if order_data else order.customer_phone or '' }}">
-            </div>
-
-            <div class="form-group">
-                <label class="form-label" for="total_amount">مبلغ کل (تومان)</label>
-                <input type="number" id="total_amount" name="total_amount" class="form-control" required min="0"
-                       inputmode="numeric"
-                       value="{{ order_data.total_amount if order_data else order.total_amount }}">
-            </div>
-
-            <div class="form-group">
-                <label class="form-label" for="channel">کانال فروش</label>
-                <select id="channel" name="channel" class="form-control">
-                    <option value="website" {% if current_channel == 'website' %}selected{% endif %}>وبسایت</option>
-                    <option value="instagram" {% if current_channel == 'instagram' %}selected{% endif %}>اینستاگرام</option>
-                    <option value="phone" {% if current_channel == 'phone' %}selected{% endif %}>تماس تلفنی</option>
-                    <option value="other" {% if current_channel == 'other' %}selected{% endif %}>سایر</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label" for="status">وضعیت</label>
-                <select id="status" name="status" class="form-control">
-                    <option value="pending" {% if current_status == 'pending' %}selected{% endif %}>در انتظار پرداخت</option>
-                    <option value="processing" {% if current_status == 'processing' %}selected{% endif %}>در حال پردازش</option>
-                    <option value="completed" {% if current_status == 'completed' %}selected{% endif %}>تکمیل‌شده</option>
-                    <option value="cancelled" {% if current_status == 'cancelled' %}selected{% endif %}>لغو‌شده</option>
-                </select>
             </div>
 
             <div class="form-group span-2">
                 <label class="form-label" for="customer_address">آدرس</label>
-                <textarea id="customer_address" name="customer_address" class="form-control"
+                <textarea id="customer_address" name="customer_address"
+                          class="form-control"
                           placeholder="آدرس تحویل">{{ order_data.customer_address if order_data else order.customer_address or '' }}</textarea>
             </div>
 
             <div class="form-group span-2">
-                <label class="form-label" for="description">توضیحات / محصولات</label>
-                <textarea id="description" name="description" class="form-control" required
-                          placeholder="لیست محصولات و توضیحات سفارش">{{ order_data.description if order_data else order.description or '' }}</textarea>
+                <label class="form-label" for="description">توضیحات</label>
+                <textarea id="description" name="description"
+                          class="form-control" required
+                          placeholder="لیست توضیحات سفارش">{{ order_data.description if order_data else order.description or '' }}</textarea>
             </div>
+        </div>
+
+        <!-- Product Selection Section -->
+        <div style="margin-top: 24px; padding: 16px; background: var(--bg); border-radius: 8px;">
+
+            <label class="form-label" style="display: block; margin-bottom: 8px;">
+                انتخاب محصولات
+            </label>
+
+            <small class="form-text text-muted">
+                محصولات را انتخاب و تعداد وارد کنید
+            </small>
+
+            <div style="margin-top: 8px;">
+                <button type="button" id="add-product-btn"
+                        class="btn btn-sm btn-outline" style="margin-right: 8px;">
+                    <i class="fa-solid fa-plus"></i> افزودن محصول
+                </button>
+            </div>
+
+            <div style="margin-top: 8px;">
+                <select id="product-select"
+                        class="form-control input-ltr"
+                        style="width: 100%; margin-bottom: 8px;">
+                    <option value="">-- انتخاب محصول --</option>
+                </select>
+            </div>
+
+            <div id="product-section" style="margin-top: 16px; min-height: 80px;">
+                <div class="empty-state"
+                     style="color: var(--muted); padding: 20px; text-align: center;">
+                    <i class="fa-solid fa-box-open"
+                       style="font-size: 24px; margin-bottom: 8px;"></i>
+                    <span>محصولی انتخاب نشده است</span>
+                </div>
+            </div>
+
+            <div id="product-total"
+                 style="margin-top: 20px; display: none; align-items: center;">
+                <span>مبلغ کل:</span>
+                <span id="order-total" class="mono"
+                      style="font-weight: bold; margin-left: 16px; color: var(--primary);"></span>
+                <small class="text-muted" id="total-item-count"
+                       style="margin-left: 24px;">تعداد کل: 0</small>
+            </div>
+
         </div>
 
         <div class="form-actions">
@@ -94,110 +116,171 @@
 {% block bottom_scripts %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+
     var availableProducts = {{ available_products|tojson|safe }};
     var orderItems = {{ order_items|tojson|safe }};
-    
+
+    // Normalize IDs to numbers to avoid string/number comparison issues.
+    orderItems = orderItems.map(function(item) {
+        return {
+            product_id: Number(item.product_id),
+            product_name: item.product_name,
+            unit_price: Number(item.unit_price),
+            quantity: Number(item.quantity)
+        };
+    });
+
     renderProducts();
-    updateTotal();
-    
+
     document.getElementById('add-product-btn').addEventListener('click', function() {
+
         var productSelect = document.getElementById('product-select');
-        if (!productSelect) return;
-        
-        var productId = productSelect.value;
+        var productId = Number(productSelect.value);
+
         if (!productId) {
             alert('لطفاً یک محصول انتخاب کنید');
             return;
         }
-        
-        var existing = orderItems.find(function(item) { return item.product_id == productId; });
+
+        var existing = orderItems.find(function(item) {
+            return item.product_id === productId;
+        });
+
         if (existing) {
             existing.quantity++;
         } else {
-            var product = availableProducts.find(function(p) { return p.id == productId; });
+
+            var product = availableProducts.find(function(p) {
+                return Number(p.id) === productId;
+            });
+
             if (product) {
                 orderItems.push({
                     product_id: productId,
                     product_name: product.name,
-                    unit_price: product.price,
+                    unit_price: Number(product.price),
                     quantity: 1
                 });
             }
         }
-        
+
         renderProducts();
-        updateTotal();
     });
-    
+
     document.addEventListener('change', function(e) {
-        if (e.target.classList.contains('quantity-input')) {
-            var productId = parseInt(e.target.dataset.productId);
-            var newQty = parseInt(e.target.value);
-            
-            if (isNaN(newQty) || newQty < 1) {
-                newQty = 1;
-                e.target.value = 1;
-            }
-            
-            var item = orderItems.find(function(i) { return i.product_id === productId; });
-            if (item) {
-                item.quantity = newQty;
-            }
-            
-            renderProducts();
-            updateTotal();
+
+        if (!e.target.classList.contains('quantity-input')) return;
+
+        var productId = Number(e.target.dataset.productId);
+        var newQty = parseInt(e.target.value, 10);
+
+        if (isNaN(newQty) || newQty < 1) {
+            newQty = 1;
         }
+
+        var item = orderItems.find(function(i) {
+            return i.product_id === productId;
+        });
+
+        if (item) {
+            item.quantity = newQty;
+        }
+
+        renderProducts();
+
     }, true);
-    
+
     document.addEventListener('click', function(e) {
-        if (e.target.classList.contains('remove-product')) {
-            var productId = parseInt(e.target.dataset.productId);
-            orderItems = orderItems.filter(function(item) { return item.product_id !== productId; });
-            renderProducts();
-            updateTotal();
-        }
+
+        var removeButton = e.target.closest('.remove-product');
+
+        if (!removeButton) return;
+
+        var productId = Number(removeButton.dataset.productId);
+
+        orderItems = orderItems.filter(function(item) {
+            return item.product_id !== productId;
+        });
+
+        renderProducts();
+
     }, true);
-    
+
     function renderProducts() {
+
         var productSection = document.getElementById('product-section');
         var productTotal = document.getElementById('product-total');
-        
+
         if (orderItems.length === 0) {
-            productSection.innerHTML = '<div class="empty-state" style="color: var(--muted); padding: 20px; text-align: center;"><i class="fa-solid fa-box-open" style="font-size: 24px; margin-bottom: 8px;"></i><span>محصولی انتخاب نشده است</span></div>';
+
+            productSection.innerHTML =
+                '<div class="empty-state" style="color: var(--muted); padding: 20px; text-align: center;">' +
+                '<i class="fa-solid fa-box-open" style="font-size: 24px; margin-bottom: 8px;"></i>' +
+                '<span>محصولی انتخاب نشده است</span></div>';
+
             productTotal.style.display = 'none';
             return;
         }
-        
+
         var html = '';
         var total = 0;
         var totalQty = 0;
-        
-        orderItems.forEach(function(item, index) {
+
+        orderItems.forEach(function(item) {
+
             var subtotal = item.unit_price * item.quantity;
+
             total += subtotal;
             totalQty += item.quantity;
-            
+
             html += '<div class="product-row" style="display: grid; grid-template-columns: auto 1fr auto auto; gap: 12px; padding: 8px; border-bottom: 1px solid var(--line); margin-bottom: 8px; align-items: center;">';
-            html += '<div style="font-size: 13px; color: var(--text);"><strong>' + item.product_name + '</strong></div>';
-            html += '<div style="font-size: 13px; color: var(--muted);">' + item.unit_price.toLocaleString() + ' تومان</div>';
-            html += '<div style="display: flex; align-items: center; gap: 8px;"><input type="number" class="quantity-input" min="1" value="' + item.quantity + '" data-product-id="' + item.product_id + '" style="width: 50px; text-align: center;"><span style="font-size: 12px; color: var(--muted);">تک</span></div>';
-            html += '<div style="font-size: 13px; font-weight: bold; color: var(--primary);">' + subtotal.toLocaleString() + ' تومان</div>';
-            html += '<button type="button" class="remove-product" data-product-id="' + item.product_id + '" style="background: none; border: none; color: var(--danger); font-size: 12px; cursor: pointer;">×</button>';
+
+            html += '<div style="font-size: 13px; color: var(--text);"><strong>' +
+                escapeHTML(item.product_name) + '</strong></div>';
+
+            html += '<div style="font-size: 13px; color: var(--muted);">' +
+                item.unit_price.toLocaleString() + ' تومان</div>';
+
+            html += '<div style="display: flex; align-items: center; gap: 8px;">' +
+                '<input type="number" class="quantity-input" min="1" value="' +
+                item.quantity + '" data-product-id="' + item.product_id +
+                '" style="width: 50px; text-align: center;">' +
+                '<span style="font-size: 12px; color: var(--muted);">تک</span></div>';
+
+            html += '<div style="font-size: 13px; font-weight: bold; color: var(--primary);">' +
+                subtotal.toLocaleString() + ' تومان</div>';
+
+            html += '<button type="button" class="remove-product" data-product-id="' +
+                item.product_id +
+                '" style="background: none; border: none; color: var(--danger); font-size: 12px; cursor: pointer;">×</button>';
+
             html += '</div>';
         });
-        
+
         productSection.innerHTML = html;
-        productTotal.style.display = 'block';
-        document.getElementById('order-total').textContent = total.toLocaleString();
-        document.getElementById('total-item-count').textContent = 'تعداد کل: ' + totalQty;
+
+        productTotal.style.display = 'flex';
+
+        document.getElementById('order-total').textContent =
+            total.toLocaleString() + ' تومان';
+
+        document.getElementById('total-item-count').textContent =
+            'تعداد کل: ' + totalQty;
+
     }
-    
-    function updateTotal() {
-        var total = 0;
-        orderItems.forEach(function(item) { total += item.unit_price * item.quantity; });
-        document.getElementById('order-total').textContent = total.toLocaleString();
-        document.getElementById('total-item-count').textContent = 'تعداد کل: ' + orderItems.length;
+
+    function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, function(char) {
+            return {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[char];
+        });
     }
+
 });
 </script>
 {% endblock %}
