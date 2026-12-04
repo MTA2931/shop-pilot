@@ -32,6 +32,7 @@ class Product(db.Model):
     )
 
     # Relationships
+    order_items = db.relationship("OrderItem", back_populates="product", lazy="select", cascade="all, delete-orphan")
     inventory_movements = db.relationship(
         "InventoryMovement", backref="product", lazy="dynamic", cascade="all, delete-orphan"
     )
