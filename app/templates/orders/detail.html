@@ -64,15 +64,15 @@
                             <strong>{{ item.product.name }}</strong>
                         </td>
                         <td style="padding: 8px; text-align: center; font-size: 12px;">{{ item.quantity }}</td>
-                        <td style="padding: 8px; text-align: right; font-size: 12px;">{{ item.unit_price | comma }} تومان</td>
-                        <td style="padding: 8px; text-align: right; font-size: 12px;">{{ item.subtotal | comma }} تومان</td>
+                        <td style="padding: 8px; text-align: right; font-size: 12px;">{{ item.unit_price | persian_number }} تومان</td>
+                        <td style="padding: 8px; text-align: right; font-size: 12px;">{{ item.subtotal | persian_number }} تومان</td>
                     </tr>
                     {% else %}
                     <tr style="border-bottom: 1px solid var(--line); color: var(--muted);">
                         <td style="padding: 8px; font-size: 12px;">محصول حذف شده ({{ item.product_id }})</td>
                         <td style="padding: 8px; text-align: center; font-size: 12px;">{{ item.quantity }}</td>
-                        <td style="padding: 8px; text-align: right; font-size: 12px;">{{ item.unit_price | comma }} تومان</td>
-                        <td style="padding: 8px; text-align: right; font-size: 12px;">{{ item.subtotal | comma }} تومان</td>
+                        <td style="padding: 8px; text-align: right; font-size: 12px;">{{ item.unit_price | persian_number }} تومان</td>
+                        <td style="padding: 8px; text-align: right; font-size: 12px;">{{ item.subtotal | persian_number }} تومان</td>
                     </tr>
                     {% endif %}
                     {% endfor %}
@@ -82,7 +82,7 @@
 
         <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line);">
             <p style="font-size: 13px; margin: 0;">
-                <strong>مبلغ کل:</strong> {{ order.total_amount | comma }} تومان
+                <strong>مبلغ کل:</strong> {{ order.total_amount | persian_number }} تومان
             </p>
         </div>
     </div>
