@@ -136,9 +136,16 @@ def edit(order_id):
         flash("سفارش یافت نشد.", "danger")
         return redirect(url_for("orders.index"))
 
-    # Pass available products to the template
+    # Pass available products to the template - convert to serializable format
     from app.models.product import Product
-    available_products = Product.query.all()
+    available_products = [
+        {
+            "id": product.id,
+            "name": product.name,
+            "price": product.price,
+        }
+        for product in Product.query.all()
+    ]
     
     # Pass existing order items data for pre-population
     order_items = []
