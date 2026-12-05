@@ -18,6 +18,20 @@ from app.extensions import db
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 
+def is_safe_redirect_url(target: str) -> bool:
+    """Check whether a redirect URL points to the current application."""
+    if not target:
+        return False
+
+    ref_url = urlparse(request.host_url)
+    test_url = urlparse(urljoin(request.host_url, target))
+
+    return (
+        test_url.scheme in ("http", "https")
+        and ref_url.scheme == test_url.scheme
+        and ref_url.netloc == test_url.netloc
+    )
+
 
 @auth_bp.route("/login", methods=["GET", "POST"])
 @limiter.limit("5 per minute")
