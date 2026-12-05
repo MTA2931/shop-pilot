@@ -203,6 +203,14 @@ img, svg, video, canvas { max-width: 100%; }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 ::selection { background: var(--green); color: #ffffff; }
 
+@font-face {
+    font-family: 'Iranica';
+    src: url('../fonts/iranica.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
 /* ==========================================================================
    Layout
    ========================================================================== */
