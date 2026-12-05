@@ -78,6 +78,8 @@ def login():
             return redirect(next_page)
 
         return redirect(url_for("dashboard.index"))
+    # Handle GET requests - render the login page
+    return render_template("auth/login.html")
 
 
 @auth_bp.route("/logout")
