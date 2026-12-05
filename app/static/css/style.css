@@ -300,7 +300,8 @@ img, svg, video, canvas { max-width: 100%; }
 }
 
 .nav-label {
-    font-size: 11px;
+    font-family: 'Iranica', sans-serif;
+    font-size: 16px;
     color: var(--sidebar-muted);
     padding: 0 10px;
     margin: 24px 0 10px;
@@ -324,11 +325,6 @@ img, svg, video, canvas { max-width: 100%; }
     color: var(--sidebar-text);
     transition: var(--transition);
     white-space: nowrap;
-}
-
-.nav-label,
-.nav a {
-    font-family: 'Iranica', sans-serif;
 }
 
 .nav a:hover {
