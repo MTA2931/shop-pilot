@@ -326,6 +326,11 @@ img, svg, video, canvas { max-width: 100%; }
     white-space: nowrap;
 }
 
+.nav-label,
+.nav a {
+    font-family: 'Iranica', sans-serif;
+}
+
 .nav a:hover {
     background: var(--sidebar-hover);
     color: #fff;
