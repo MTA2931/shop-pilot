@@ -73,9 +73,11 @@ def login():
             return redirect(url_for("auth.change_password"))
 
         next_page = request.args.get("next")
-        return redirect(next_page or url_for("dashboard.index"))
 
-    return render_template("auth/login.html")
+        if next_page and is_safe_redirect_url(next_page):
+            return redirect(next_page)
+
+        return redirect(url_for("dashboard.index"))
 
 
 @auth_bp.route("/logout")
