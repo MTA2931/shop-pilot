@@ -319,7 +319,7 @@ img, svg, video, canvas { max-width: 100%; }
     gap: 12px;
     padding: 11px 14px;
     border-radius: var(--radius);
-    font-size: 13.5px;
+    font-size: 15.5px;
     font-weight: 500;
     color: var(--sidebar-text);
     transition: var(--transition);
