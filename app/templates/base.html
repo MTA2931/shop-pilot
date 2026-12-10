@@ -64,9 +64,12 @@
                 <a href="{{ url_for('settings.profile') }}" class="{% if request.endpoint and request.endpoint.startswith('settings.') %}active{% endif %}">
                     {{ icons.settings() }}تنظیمات حساب
                 </a>
-                <a href="{{ url_for('auth.logout') }}">
-                    <i class="fa-solid fa-right-from-bracket"></i>خروج
-                </a>
+                <form method="post" action="{{ url_for('auth.logout') }}" style="display:inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="nav-item" style="width:100%;border:0;text-align:right;background:none;color:inherit">
+                        <i class="fa-solid fa-right-from-bracket"></i>خروج
+                    </button>
+                </form>
             </nav>
 
             <div class="side-foot">

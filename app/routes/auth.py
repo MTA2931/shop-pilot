@@ -82,7 +82,7 @@ def login():
     return render_template("auth/login.html")
 
 
-@auth_bp.route("/logout")
+@auth_bp.route("/logout", methods=["POST"])
 @login_required
 def logout():
     """Logout the current administrator."""
@@ -125,11 +125,10 @@ def change_password():
         success, error = change_admin_password(current_user, current_password, new_password)
         if success:
             from flask import session
+            logout_user()
             session.clear()
-            flash("رمز عبور با موفقیت تغییر کرد.", "success")
-            if current_user.must_change_password:
-                return redirect(url_for("auth.change_password"))
-            return redirect(url_for("settings.profile"))
+            flash("رمز عبور با موفقیت تغییر کرد. لطفاً مجدداً وارد شوید.", "success")
+            return redirect(url_for("auth.login"))
         else:
             flash(error, "danger")
             return render_template("auth/change_password.html")

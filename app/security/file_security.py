@@ -54,8 +54,13 @@ def validate_file_upload(file_storage, allowed_types=None, max_size=None):
 
     filename = file_storage.filename
 
-    # Check if file has a valid extension
-    if not allowed_file(filename):
+    # Map the extension to an explicit category and enforce that category's limit.
+    ext = filename.rsplit('.', 1)[-1].lower() if '.' in filename else ''
+    category = next(
+        (name for name, extensions in ALLOWED_EXTENSIONS.items() if ext in extensions),
+        None,
+    )
+    if category is None:
         return False, "File type not allowed", None
 
     # Check MIME type if allowed_types is specified
@@ -73,14 +78,9 @@ def validate_file_upload(file_storage, allowed_types=None, max_size=None):
         return False, f"File size exceeds maximum of {max_size // (1024 * 1024)}MB", None
 
     if max_size is None:
-        # Use default max sizes based on extension
-        ext = filename.rsplit('.', 1)[-1].lower()
-        if ext in MAX_FILE_SIZES.get('image', {}):
-            if file_size > MAX_FILE_SIZES['image']:
-                return False, f"File size exceeds maximum of 5MB for images", None
-        elif ext in MAX_FILE_SIZES.get('document', {}):
-            if file_size > MAX_FILE_SIZES['document']:
-                return False, f"File size exceeds maximum of 10MB for documents", None
+        default_limit = MAX_FILE_SIZES[category]
+        if file_size > default_limit:
+            return False, f"File size exceeds maximum of {default_limit // (1024 * 1024)}MB", None
 
     # Generate secure filename
     safe_name = secure_filename(filename)

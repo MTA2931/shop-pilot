@@ -95,10 +95,12 @@ class Administrator(UserMixin, db.Model):
         return utcnow_naive() < locked_until
     
     def record_failed_login(self) -> None:
-        """Increment failed login counter and lock if threshold reached."""
+        """Increment failed login counter using the active application policy."""
+        threshold = max(1, int(current_app.config.get("MAX_FAILED_LOGIN_ATTEMPTS", 5)))
+        duration = max(1, int(current_app.config.get("LOGIN_LOCKOUT_DURATION_MINUTES", 15)))
         self.failed_login_attempts += 1
-        if self.failed_login_attempts >= 5:
-            self.locked_until = utcnow_naive() + timedelta(minutes=15)
+        if self.failed_login_attempts >= threshold:
+            self.locked_until = utcnow_naive() + timedelta(minutes=duration)
         db.session.commit()
 
     def reset_failed_logins(self) -> None:

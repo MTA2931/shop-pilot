@@ -59,11 +59,12 @@ def change_password_settings():
 
         success, error = change_password(current_user, current_password, new_password)
         if success:
-            # Regenerate session after password change to invalidate old session
             from flask import session
-            session.regenerate()
-            flash("رمز عبور با موفقیت تغییر کرد.", "success")
-            return redirect(url_for("settings.profile"))
+            from flask_login import logout_user
+            logout_user()
+            session.clear()
+            flash("رمز عبور با موفقیت تغییر کرد. لطفاً مجدداً وارد شوید.", "success")
+            return redirect(url_for("auth.login"))
         else:
             flash(error, "danger")
             return render_template("settings/change_password.html")
@@ -78,7 +79,7 @@ def security():
     return render_template("settings/security.html")
 
 
-@settings_bp.route("/logout")
+@settings_bp.route("/logout", methods=["POST"])
 @login_required
 def logout():
     """Logout from settings."""
