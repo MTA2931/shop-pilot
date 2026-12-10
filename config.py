@@ -155,6 +155,7 @@ class TestingConfig(Config):
     SESSION_COOKIE_SECURE = False
     REMEMBER_COOKIE_SECURE = False
     WTF_CSRF_ENABLED = False
+    RATELIMIT_ENABLED = False
     PASSWORD_REJECT_DEFAULT = False  # allow simpler passwords in tests
 
 

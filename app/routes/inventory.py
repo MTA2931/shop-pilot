@@ -67,6 +67,8 @@ def movements():
             parsed_date_to = datetime.strptime(date_to, "%Y-%m-%d")
         except ValueError:
             pass
+    if parsed_date_to:
+        parsed_date_to = parsed_date_to.replace(hour=23, minute=59, second=59, microsecond=999999)
 
     pagination = InventoryService.get_movements(
         page=page,

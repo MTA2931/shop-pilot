@@ -39,9 +39,13 @@ def create():
         username = request.form.get("username", "").strip()
         email = request.form.get("email", "").strip() or None
         full_name = request.form.get("full_name", "").strip() or None
-        role = request.form.get("role", "manager")
+        role = request.form.get("role", "manager").strip()
         password = request.form.get("password", "")
         is_active = request.form.get("is_active") == "on"
+
+        if role not in Administrator.ROLE_HIERARCHY:
+            flash("نقش ادمین نامعتبر است.", "danger")
+            return render_template("administrators/create.html")
 
         if Administrator.query.filter_by(username=username).first():
             flash("نام کاربری قبلاً استفاده شده است.", "danger")
@@ -100,7 +104,11 @@ def edit(admin_id):
     if request.method == "POST":
         admin.email = request.form.get("email", "").strip() or None
         admin.full_name = request.form.get("full_name", "").strip() or None
-        admin.role = request.form.get("role", admin.role)
+        role = request.form.get("role", admin.role).strip()
+        if role not in Administrator.ROLE_HIERARCHY:
+            flash("نقش ادمین نامعتبر است.", "danger")
+            return render_template("administrators/edit.html", admin=admin)
+        admin.role = role
         admin.is_active = request.form.get("is_active") == "on"
 
         if admin.id == current_user.id and not admin.is_active:

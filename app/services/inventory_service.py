@@ -123,10 +123,13 @@ class InventoryService:
         elif stock_filter == "in_stock":
             query = query.filter(InventoryItem.quantity > InventoryItem.min_threshold)
 
-        if sort_order == "asc":
-            query = query.order_by(getattr(InventoryItem, sort_by).asc())
-        else:
-            query = query.order_by(getattr(InventoryItem, sort_by).desc())
+        allowed_sort_fields = {"name", "sku", "quantity", "min_threshold", "updated_at", "created_at"}
+        if sort_by not in allowed_sort_fields:
+            sort_by = "name"
+        if sort_order not in {"asc", "desc"}:
+            sort_order = "asc"
+        sort_column = getattr(InventoryItem, sort_by)
+        query = query.order_by(sort_column.asc() if sort_order == "asc" else sort_column.desc())
 
         return query.paginate(page=page, per_page=per_page, error_out=False)
 

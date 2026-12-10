@@ -36,7 +36,8 @@ def index():
             parsed_date_to = datetime.strptime(date_to, "%Y-%m-%d")
         except ValueError:
             pass
-
+    if parsed_date_to:
+        parsed_date_to = parsed_date_to.replace(hour=23, minute=59, second=59, microsecond=999999)
     pagination = OrderService.get_orders(
         page=page,
         per_page=per_page,
@@ -100,10 +101,10 @@ def create():
                     qty = int(product_quantities[i]) if i < len(product_quantities) else 1
                     products.append({
                         "product_id": int(pid),
-                        "quantity": max(qty, 1)
+                        "quantity": qty
                     })
                 except (ValueError, IndexError):
-                    pass
+                    products.append({"product_id": pid, "quantity": 0})
 
         order, error = OrderService.create_order(data, administrator_id=current_user.id, products=products)
         if error:
@@ -179,11 +180,12 @@ def edit(order_id):
                     qty = int(product_quantities[i]) if i < len(product_quantities) else 1
                     products.append({
                         "product_id": int(pid),
-                        "quantity": max(qty, 1)
+                        "quantity": qty
                     })
                 except (ValueError, IndexError):
-                    pass
+                    products.append({"product_id": pid, "quantity": 0})
 
+        data["products"] = products
         order, error = OrderService.update_order(order, data, administrator_id=current_user.id, products=products)
         if error:
             flash(error, "danger")

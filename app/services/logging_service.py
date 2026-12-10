@@ -1,6 +1,6 @@
 """Activity logging service - centralized audit trail."""
 
-from flask import request
+from flask import request, has_request_context
 from flask_login import current_user
 
 from app.extensions import db
@@ -25,11 +25,11 @@ def log_activity(
         description = action
 
     # Get current user if not explicitly provided
-    if administrator_id is None and current_user.is_authenticated:
+    if administrator_id is None and has_request_context() and current_user.is_authenticated:
         administrator_id = current_user.id
 
-    ip_address = request.remote_addr if request else None
-    user_agent = request.headers.get("User-Agent") if request else None
+    ip_address = request.remote_addr if has_request_context() else None
+    user_agent = request.headers.get("User-Agent") if has_request_context() else None
 
     log_entry = ActivityLog(
         administrator_id=administrator_id,
