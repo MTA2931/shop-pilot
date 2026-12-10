@@ -67,19 +67,28 @@ class TestAuthentication:
             follow_redirects=True,
         )
         assert response.status_code == 200
-        # After password change, must_change_password=False, so goes to profile
-        assert response.request.path == "/settings/profile"
+        # Password changes invalidate the session and require a fresh login.
+        assert response.request.path == "/auth/login"
 
     def test_dashboard_access(self, client):
         """Dashboard should be accessible after login and password change."""
         self.test_password_change(client)
+        client.post(
+            "/auth/login",
+            data={
+                "csrf_token": get_csrf_token(client.get("/auth/login").data.decode("utf-8")),
+                "username": "Admin",
+                "password": "SecurePass123!",
+            },
+        )
         response = client.get("/")
         assert response.status_code == 200
 
     def test_logout(self, client):
         """Logout should work."""
         self.test_dashboard_access(client)
-        response = client.get("/auth/logout", follow_redirects=True)
+        assert client.get("/auth/logout").status_code == 405
+        response = client.post("/auth/logout", follow_redirects=True)
         assert response.status_code == 200
         assert response.request.path == "/auth/login"
 
@@ -109,6 +118,15 @@ class TestRoutes:
                 "current_password": "admin123",
                 "new_password": "SecurePass123!",
                 "confirm_password": "SecurePass123!",
+            },
+        )
+
+        client.post(
+            "/auth/login",
+            data={
+                "csrf_token": get_csrf_token(client.get("/auth/login").data.decode("utf-8")),
+                "username": "Admin",
+                "password": "SecurePass123!",
             },
         )
 
